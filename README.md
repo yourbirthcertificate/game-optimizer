@@ -69,13 +69,14 @@ Lenovo Vantage and Legion Space, HP OMEN Gaming Hub, Dell and Alienware Command 
 PredatorSense and NitroSense, Gigabyte Control Center, Razer Synapse, and the NVIDIA App. It
 finds the installed app by its Store package family or its install path and shows an **Open**
 button and a short cooling tip; the "GPU is running hot" suggestion points at that app. Add or
-replace entries in `%LOCALAPPDATA%\GameOptendors.json`. For an unknown brand, **Choose your
+replace entries in `%LOCALAPPDATA%\GameOpt\vendors.json`. For an unknown brand, **Choose your
 vendor app** remembers the program you pick. OptiGame+ only opens these apps: they have no public
 interface to drive their fan or performance modes.
 
 ### Game art
 
-Each game shows its art. Order: an image you chose, the cache, Steam's own library cache on this
+The list shows each game's own icon; the selected game's header shows its key art, whole and at its own
+shape. Key art order: an image you chose, the cache, Steam's own library cache on this
 PC, then (with **Fetch game art online** on) Epic's catalog image, GOG's product lookup, Steam's
 image server by app id, a Steam store search by exact title for games with no id, and SteamGridDB
 if you add a free key. The last resort is the game's own icon. Only ids go out, or the title for a
@@ -89,7 +90,7 @@ desktop shortcut and **Start with Windows** (off by default). Once a day (switch
 OptiGame+ asks GitHub's releases for a newer version; nothing about the PC is sent. **Install
 update** downloads the setup, checks its SHA-256 against the digest GitHub lists, closes the app,
 installs and starts it again. A download without a digest, or from anywhere but this project's
-releases, is refused. Build it yourself with `installeruild.ps1` (needs Inno Setup 6).
+releases, is refused. Build it yourself with `installer\build.ps1` (needs Inno Setup 6).
 
 ### Coming from GameClear or GameOptimizer
 
@@ -99,7 +100,7 @@ releases, is refused. Build it yourself with `installeruild.ps1` (needs Inno Se
   into `%LOCALAPPDATA%\GameOpt\live.json` the first time OptiGame+ starts. The old file is left alone.
 - Quit GameClear before running OptiGame+ (both would boost). If GameClear's **Start with Windows**
   was on, switch it off there; OptiGame+ has its own setting.
-- The command line is now `optigame` (`gameopt` is the same program). `--data-dir FOLDER` keeps
+- The command line is now `optigame-cli` (`gameopt` is the same program). `--data-dir FOLDER` keeps
   everything in another folder, which is how the tests run.
 - Testing the app on a PC where you are playing: start it with `--no-auto --data-dir <temp folder>`.
 
@@ -145,6 +146,17 @@ Hover over "Recommended" to see the source, the assumptions, the age of the cach
 what the data cannot tell: processor limits, ray tracing and other heavy options, and a
 laptop GPU's power limit. There are no confidence percentages, because the data does not
 support them. Moving a game's slider overrides the recommendation; the ↺ button puts it back.
+
+## Advice, settings locations and drafts
+
+These only read and suggest. Apply never changes them.
+
+- **Suggestions** on a game's page: the quality step behind the plan, then advice for single settings with
+  reasons, assumptions and the fallback when the evidence is thin. Cyberpunk 2077 and Elden Ring have an
+  offline guide pack with dated sources. Priorities: Balanced, Look, Speed and Quiet.
+- **Where its settings are** searches on demand and lists each possible location with how sure it is and why.
+- **Draft a rule from snapshots** (skipped games) turns a before and an after snapshot into a draft rule. A
+  saved draft stays inactive until you review and enable it.
 
 ## Frame rate and display
 
@@ -279,6 +291,9 @@ not exist on this PC.
 | Unreal | `%LOCALAPPDATA%\<Project>\Saved\Config\Windows*\GameUserSettings.ini` | Resolution, fullscreen mode, VSync, frame cap (0 = none), the eleven `sg.*` scalability groups, render resolution 100% |
 | Unity | `HKEY_CURRENT_USER\Software\<Company>\<Product>` | Resolution, display mode, and the quality level when the game uses Unity's built-in levels |
 | Source | `<game>\<mod>\cfg\video.txt` | Resolution, display mode, VSync, effect, shader and texture detail |
+| Cyberpunk 2077 (REDengine 4) | `UserSettings.json` | The game's own options per quality step; only values and list positions change |
+| Elden Ring | Its graphics XML | Resolution |
+| Helldivers 2, Project Zomboid, Counter-Strike 2 | Each game's settings file | VSync |
 | Others | A rule file for that game | Whatever the rule lists (ini, json, Valve text, Unreal `.sav`, registry) |
 
 Texture quality is capped by graphics memory. Unreal `.sav` files are only edited when writing
@@ -325,7 +340,7 @@ optigame-cli game show|set|keep|unkeep NAME ...
 optigame-cli profile list|show|create|rename|delete|set|default|assign ...
 optigame-cli display list | display use \\.\DISPLAYn|main
 optigame-cli library list|add PATH|remove PATH
-optigame-cli rule list|validate|snapshot|diff|wizard ...
+optigame-cli rule list|validate|snapshot|diff|draft|wizard ...
 optigame-cli bench import|list|show|compare|prefer|delete ...
 optigame-cli prefs export FILE | prefs import FILE [--replace] [--take-imported] [--map OLD=NEW] [--apply]
 optigame-cli vendor [list] | vendor open [NAME]       optigame-cli speccheck [--game NAME]
@@ -352,8 +367,10 @@ pwsh installer/build.ps1        # app, command line tool and the setup program (
 - Unity games with their own settings menu only get resolution and display mode, unless a rule
   covers them. Without type information in a Unity build, only the first quality level name can
   be read.
-- Source 2 games and engines without a handler (Elden Ring, Helldivers 2 and others) need a rule.
-  The only verified built-in rule so far is VOID/BREAKER; see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Some handlers cover very little: Elden Ring only gets its resolution; Helldivers 2, Project Zomboid and
+  Counter-Strike 2 only VSync.
+- Other engines without a handler need a rule. The only verified built-in rule so far is VOID/BREAKER; see
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 - The card scores and headroom bands are rough. Requirement lists say nothing about frame rate,
   so a recommendation is a starting point, not a prediction.
 - PCGamingWiki refuses the app's own lookups from some connections; those games fall back to
