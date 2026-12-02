@@ -1,7 +1,7 @@
 Getting started
 
 1. Open the Games page. Your installed games are listed there. Pick one to see the recommended settings.
-2. Choose Preview, check what would change, then Apply. Undo is on the same page.
+2. The changes are listed on the game's page. Untick any you do not want, then press Apply. Undo is on the same page.
 3. Before you play, press Boost on the Dashboard, or turn on Auto-boost.
 4. Not sure a game will run well? Use Can this PC run it? on the game's page.
 

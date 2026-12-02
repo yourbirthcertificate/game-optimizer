@@ -12,8 +12,8 @@ Setup program only. The app itself is the same as 1.2.0.
 
 ## 1.2.0
 
-Advice with sources, a look at where a game keeps its settings, and more engine work. Advice is shown apart from the
-edits Apply writes; nothing in it is changed for you.
+Suggestions with sources, a search for where a game keeps its settings, rule drafts and VSync for Counter-Strike 2.
+Suggestions are shown apart from the changes Apply writes, and Apply never changes them.
 
 - Game details show the plan step and the estimate behind it, then suggestions for single settings with their reasons,
   assumptions, what was left out and the fallback when the evidence is thin. Sources are listed with links.
@@ -25,10 +25,9 @@ edits Apply writes; nothing in it is changed for you.
   your game in general.
 - Advice priorities: Balanced, Look, Speed and Quiet. Quiet says when noise or power measurements are missing.
 - Counter-Strike 2 VSync can be changed, with preview, backup and byte-exact undo, for one verified local Steam account.
-- Rules can be drafted from before and after snapshots, for one game or a report across skipped games. A draft records the
-  step it was observed at, empty slots keep the setting, and a saved draft stays inactive until you review and enable it.
-- On a skipped game, "Draft a rule from snapshots" previews a draft from a before and an after snapshot: the step it
-  was observed at, and each setting's value per step with "keep" for the empty slots. Saving writes an inactive draft.
+- Rules can be drafted from before and after snapshots: on a skipped game with "Draft a rule from snapshots", or from
+  the command line for one game or all skipped games. A draft records the step it was observed at, steps without a value
+  keep the setting, and a saved draft stays inactive until you review and enable it.
 - Game art: the list shows each game's own icon, and the detail header shows the whole key art at its own shape instead
   of a cropped strip. Newer Steam games (no `header.jpg` on Steam's server) and Epic launcher games such as Fortnite now
   get their art.
