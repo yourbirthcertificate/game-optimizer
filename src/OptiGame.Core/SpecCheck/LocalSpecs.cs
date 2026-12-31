@@ -41,6 +41,8 @@ public sealed class LocalSpecs
     public double? VramGb { get; private init; }
     public bool Integrated { get; private init; }
     public int? DirectX { get; private init; }
+    /// <summary>True when Direct3D on this PC reported <see cref="DirectX"/>; otherwise it is a guess from the name.</summary>
+    public bool DirectXTested { get; private init; }
     public double? OsVersion { get; private init; }
     public bool Is64Bit { get; private init; }
     /// <summary>Free space on the fixed drive with the most room.</summary>
@@ -51,7 +53,7 @@ public sealed class LocalSpecs
         : "Unknown";
 
     public static LocalSpecs Describe(string cpu, string gpu, double? ramGb, double? vramGb, double? osVersion, bool is64Bit,
-        (string Id, double FreeGb)? bestDrive = null)
+        (string Id, double FreeGb)? bestDrive = null, int? testedDirectX = null)
     {
         var hit = GpuMatcher.Identify(gpu);
         return new LocalSpecs
@@ -63,7 +65,8 @@ public sealed class LocalSpecs
             RamGb = ramGb > 0 ? ramGb : null,
             VramGb = vramGb > 0 ? vramGb : null,
             Integrated = Regex.IsMatch(gpu.Trim(), @"\b(uhd|iris|hd graphics|intel\(r\) graphics|intel graphics)\b|^(amd )?radeon(\(tm\))? (integrated )?graphics$|radeon(\(tm\))? vega \d+ graphics|radeon \d{3}m\b|radeon.*\b\d{3}m graphics", RegexOptions.IgnoreCase),
-            DirectX = DirectXEstimate.FromModel(hit?.Name ?? gpu) ?? DirectXEstimate.FromModel(gpu),
+            DirectX = testedDirectX ?? DirectXEstimate.FromModel(hit?.Name ?? gpu) ?? DirectXEstimate.FromModel(gpu),
+            DirectXTested = testedDirectX is not null,
             OsVersion = osVersion,
             Is64Bit = is64Bit,
             BestDrive = bestDrive,
@@ -86,6 +89,7 @@ public sealed class LocalSpecs
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         // Windows reports installed memory a little short of the sticks (15.7 for 16).
-        return Describe(hw.Cpu, hw.Gpu, Math.Ceiling(hw.RamGb - 0.05), hw.GpuVramGb, version, Environment.Is64BitOperatingSystem, best);
+        return Describe(hw.Cpu, hw.Gpu, Math.Ceiling(hw.RamGb - 0.05), hw.GpuVramGb, version, Environment.Is64BitOperatingSystem, best,
+            DirectXProbe.Pick(DirectXProbe.Adapters(), hw.Gpu));
     }
 }

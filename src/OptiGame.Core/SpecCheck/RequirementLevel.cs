@@ -21,7 +21,7 @@ public sealed partial class RequirementLevel
 
     public string? Field(string key) => Fields.GetValueOrDefault(key);
 
-    static readonly Dictionary<string, string> Labels = new()
+    internal static readonly Dictionary<string, string> Labels = new()
     {
         ["os"] = "os", ["operating system"] = "os", ["supported os"] = "os",
         ["processor"] = "cpu", ["cpu"] = "cpu",

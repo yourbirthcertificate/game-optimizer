@@ -62,7 +62,7 @@ public static partial class RequirementSource
             min = SteamGpu(pc?["minimum"]?.GetValue<string>());
             if (rec is not null) return new("Steam", rec, min, year) { FetchedUtc = steamAt };
         }
-        var title = (await CachedAsync($"pcgwappid:{appId}", MapTtl, () => FetchPcgwTitleAsync(appId, ct), ct)).node?["title"]?.GetValue<string>();
+        var title = await PcgwTitleAsync(appId, ct);
         if (title is not null)
         {
             var (page, pageAt) = await CachedAsync($"pcgwgame3:{title.ToLowerInvariant()}", GameTtl, () => FetchPcgwPageAsync(title, ct), ct);
@@ -85,9 +85,13 @@ public static partial class RequirementSource
         return (pc?["minimum"]?.GetValue<string>(), pc?["recommended"]?.GetValue<string>());
     }
 
+    /// <summary>The wiki's page title for a Steam app. Null when there is no answer or no page.</summary>
+    public static async Task<string?> PcgwTitleAsync(string appId, CancellationToken ct = default) =>
+        (await CachedAsync($"pcgwappid:{appId}", MapTtl, () => FetchPcgwTitleAsync(appId, ct), ct)).node?["title"]?.GetValue<string>();
+
     // ------------------------------------------------------------------ cache
 
-    static string CacheName(string key) =>
+    internal static string CacheName(string key) =>
         Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(key)))[..20].ToLowerInvariant() + ".json";
 
     static async Task<(JsonNode? node, DateTime? at)> CachedAsync(string key, TimeSpan ttl, Func<Task<JsonNode?>> fetch, CancellationToken ct)
