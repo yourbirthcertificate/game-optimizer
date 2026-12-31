@@ -60,6 +60,7 @@ public static partial class Planner
                 return;
             }
             bytes = ConfigPaths.ReadBounded(path);
+            if (SkipBlank(plan, path, bytes)) return;
             settings = ReadEldenRingSettings(bytes);
         }
         catch (FormatException ex) { plan.Skip(SkipKind.UnsupportedFormat, ex.Message, folder); return; }

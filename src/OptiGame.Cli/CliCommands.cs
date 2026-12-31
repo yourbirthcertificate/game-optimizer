@@ -60,11 +60,11 @@ public static partial class Cli
             Console.WriteLine($"\n  {item.Entry.GameName}: {item.Title}{(item.ChangedSinceOptimize ? "  (changed since the optimize)" : "")}");
             if (full)
             {
-                if (item.BackupBytes is null && item.Entry.Kind == "file") Console.WriteLine($"     cannot restore: {item.WhyNoUndo}");
+                if (!item.CanFullRestore) Console.WriteLine($"     cannot restore: {item.WhyNoUndo}");
                 else Console.WriteLine(item.Entry.Kind == "file" ? "     whole file put back from the backup" : $"     {item.Keys[0].Setting} put back to {item.Keys[0].Original ?? "(removed)"}");
                 continue;
             }
-            if (!item.CanUndoChanges) { Console.WriteLine($"     kept: {item.WhyNoUndo}. A full restore (--full) can replace it."); continue; }
+            if (!item.CanUndoChanges) { Console.WriteLine($"     kept: {item.WhyNoUndo}.{(item.CanFullRestore ? " A full restore (--full) can replace it." : "")}"); continue; }
             if (item.Keys.Count == 0) Console.WriteLine("     unchanged since the optimize: the backup is put back exactly");
             foreach (var k in item.Keys) Console.WriteLine($"     {k.Text}");
         }

@@ -116,11 +116,11 @@ public sealed class HistoryWindow : Dialog
             var box = Ui.Stack(Ui.Text($"{item.Entry.GameName}: {item.Title}{(item.ChangedSinceOptimize ? "  (changed since the optimize)" : "")}", 12, brush: "Muted"));
             if (Mode == RestoreMode.FullBackup)
             {
-                bool ok = item.Entry.Kind != "file" || item.BackupBytes is not null;
+                bool ok = item.CanFullRestore;
                 box.Children.Add(Ui.Text(ok ? "   whole backup put back" : "   cannot restore: " + item.WhyNoUndo, 12, brush: ok ? "Text" : "Warn"));
                 if (ok) work++;
             }
-            else if (!item.CanUndoChanges) box.Children.Add(Ui.Text($"   left as it is: {item.WhyNoUndo}. Choose the full backup to replace it.", 12, brush: "Warn"));
+            else if (!item.CanUndoChanges) box.Children.Add(Ui.Text($"   left as it is: {item.WhyNoUndo}.{(item.CanFullRestore ? " Choose the full backup to replace it." : "")}", 12, brush: "Warn"));
             else
             {
                 if (item.Keys.Count == 0) box.Children.Add(Ui.Text("   unchanged since the optimize: the backup is put back exactly", 12));

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using OptiGame.Core.Safety;
 
 namespace OptiGame.Core.Optimize;
 
@@ -254,7 +255,7 @@ public static class PrefsTransfer
     public static void Apply(ImportPlan plan)
     {
         if (!plan.CanApply) throw new InvalidOperationException("This import has errors or folders that need a new location.");
-        if (File.Exists(AppPaths.PrefsFile)) File.Copy(AppPaths.PrefsFile, AppPaths.PrefsFile + ".before-import", overwrite: true);
+        if (File.Exists(AppPaths.PrefsFile)) DurableFile.Replace(AppPaths.PrefsFile + ".before-import", File.ReadAllBytes(AppPaths.PrefsFile));
         plan.Result.Save();
         if (plan.RulesToWrite.Count > 0)
         {
@@ -264,7 +265,7 @@ public static class PrefsTransfer
             foreach (var (id, json) in plan.RulesToWrite)
             {
                 var path = existing.FirstOrDefault(x => x.r!.Id == id).f ?? Path.Combine(RuleSet.UserRulesDir, id + ".json");
-                File.WriteAllText(path, json);
+                DurableFile.Replace(path, json);
             }
         }
     }

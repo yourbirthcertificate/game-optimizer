@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Win32;
+using OptiGame.Core.Safety;
 
 namespace OptiGame.Core.Live;
 
@@ -47,9 +48,7 @@ public sealed class LiveStore
     {
         try
         {
-            var tmp = _file + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(Data, Json));
-            File.Move(tmp, _file, overwrite: true);
+            DurableFile.Replace(_file, JsonSerializer.Serialize(Data, Json));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* non-fatal */ }
     }
