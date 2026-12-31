@@ -98,6 +98,7 @@ public sealed class RestoreItem
     public List<KeyUndo> Keys { get; init; } = new();
     public byte[]? UndoBytes { get; init; }
     public byte[]? BackupBytes { get; init; }
+    public bool CanFullRestore => Entry.Kind != "file" || BackupBytes is not null;
     public int ConflictCount => Keys.Count(k => k.State == KeyState.Conflict);
 }
 
@@ -157,7 +158,7 @@ public static class Applier
                 foreach (var f in plan.Files)
                 {
                     var bak = System.IO.Path.Combine("files", $"{++n:D3}-{System.IO.Path.GetFileName(f.Path)}");
-                    File.WriteAllBytes(System.IO.Path.Combine(run.Dir, bak), f.Original);
+                    DurableFile.Write(System.IO.Path.Combine(run.Dir, bak), f.Original);
                     entries.Add(new BackupEntry
                     {
                         GameId = g.Id, GameName = g.Name, InstallDir = g.InstallDir, Kind = "file", Path = f.Path, Format = f.Format,
@@ -167,7 +168,7 @@ public static class Applier
                 }
                 foreach (var r in plan.Registry)
                     entries.Add(RegistryEntry(g.Id, g.Name, g.InstallDir, r.SubKey, r.ValueName, r.Setting, r.NewValue));
-                // Manifest first, then writes: a crash mid-write still leaves a restorable backup.
+                // Backups and manifest are on disk before any target is replaced: a crash mid-write stays restorable.
                 run.Entries.AddRange(entries);
                 SaveManifest(run);
 
@@ -240,17 +241,13 @@ public static class Applier
 
     static bool Same(object? a, object? b) => Text(a) == Text(b);
 
-    static void AtomicWrite(string path, byte[] data)
-    {
-        var tmp = path + ".gameopt-tmp";
-        File.WriteAllBytes(tmp, data);
-        File.Move(tmp, path, overwrite: true);
-    }
+    static void AtomicWrite(string path, byte[] data) => DurableFile.Replace(path, data, ".gameopt-tmp");
 
     static string Sha(byte[] b) => Convert.ToHexString(SHA256.HashData(b));
 
+    /// <summary>Replaced, never rewritten in place: it also lists the games of this run already written.</summary>
     static void SaveManifest(BackupRun run) =>
-        File.WriteAllText(System.IO.Path.Combine(run.Dir, "manifest.json"), JsonSerializer.Serialize(run, Json));
+        DurableFile.Replace(System.IO.Path.Combine(run.Dir, "manifest.json"), JsonSerializer.Serialize(run, Json));
 
     public static List<BackupRun> Runs()
     {
@@ -301,6 +298,9 @@ public static class Applier
         byte[]? current = File.Exists(e.Path) ? File.ReadAllBytes(e.Path!) : null;
         bool changed = current is null || Sha(current) != e.WrittenSha256;
 
+        // Never offered for writing: it would put zeros over whatever the settings file holds now.
+        if (backup is not null && DurableFile.IsBlank(backup))
+            return new RestoreItem { Entry = e, CurrentBytes = current, ChangedSinceOptimize = changed, WhyNoUndo = "the backup file is blank (only zero bytes), probably after a crash" };
         if (backup is null)
             return new RestoreItem { Entry = e, CurrentBytes = current, ChangedSinceOptimize = changed, WhyNoUndo = "the backup file is missing" };
         if (current is null)
@@ -311,6 +311,12 @@ public static class Applier
             {
                 Entry = e, CurrentBytes = current, BackupBytes = backup, CanUndoChanges = true, UndoBytes = backup,
                 Keys = e.Changes.Select(c => new KeyUndo(c.Setting, c.NewRaw, c.OldRaw, c.NewRaw, KeyState.Revert)).ToList(),
+            };
+        if (DurableFile.IsBlank(current))
+            return new RestoreItem
+            {
+                Entry = e, CurrentBytes = current, BackupBytes = backup, ChangedSinceOptimize = true,
+                WhyNoUndo = "the file is blank (only zero bytes), probably after a crash; only the full backup can be put back",
             };
         if (e.Changes.Count == 0)
             return new RestoreItem
@@ -391,7 +397,7 @@ public static class Applier
             foreach (var item in grp)
             {
                 if (mode == RestoreMode.UndoChanges && !item.CanUndoChanges)
-                { result.Refused.Add($"{first.GameName}: {System.IO.Path.GetFileName(item.Title)} kept: {item.WhyNoUndo}. Use a full restore to replace it."); continue; }
+                { result.Refused.Add($"{first.GameName}: {System.IO.Path.GetFileName(item.Title)} kept: {item.WhyNoUndo}.{(item.CanFullRestore ? " Use a full restore to replace it." : "")}"); continue; }
                 if (item.Entry.Kind == "file")
                 {
                     var now = File.Exists(item.Entry.Path) ? File.ReadAllBytes(item.Entry.Path!) : null;
@@ -423,7 +429,7 @@ public static class Applier
                         if (item.CurrentBytes is not null)
                         {
                             var bak = System.IO.Path.Combine("files", $"{++n:D3}-{System.IO.Path.GetFileName(item.Entry.Path)}");
-                            File.WriteAllBytes(System.IO.Path.Combine(safety.Dir, bak), item.CurrentBytes);
+                            DurableFile.Write(System.IO.Path.Combine(safety.Dir, bak), item.CurrentBytes);
                             safety.Entries.Add(new BackupEntry
                             {
                                 GameId = first.GameId, GameName = first.GameName, InstallDir = first.InstallDir, Kind = "file",
