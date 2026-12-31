@@ -63,6 +63,7 @@ public static partial class Planner
         }
         plan.SettingsFolder = Path.GetDirectoryName(path);
         byte[] original = File.ReadAllBytes(path);
+        if (SkipBlank(plan, path, original)) return;
         RedSettingsFile file;
         try { file = FormatHandlers.Red.Read(original).Content; }
         catch (FormatException e) { plan.Skip(SkipKind.UnsupportedFormat, "UserSettings.json could not be read: " + e.Message, plan.SettingsFolder); return; }

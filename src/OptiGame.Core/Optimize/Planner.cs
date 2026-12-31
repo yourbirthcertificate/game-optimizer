@@ -73,7 +73,7 @@ public static partial class Planner
     {
         switch (plan.SkipKind)
         {
-            case SkipKind.NotCreatedYet:
+            case SkipKind.NotCreatedYet or SkipKind.Blank:
                 plan.Actions.Add(PlanAction.LaunchOnceAndRescan);
                 if (plan.SettingsFolder is not null && Directory.Exists(plan.SettingsFolder)) plan.Actions.Add(PlanAction.OpenSettingsFolder);
                 break;
@@ -147,6 +147,7 @@ public static partial class Planner
             plan.Warnings.Add($"{all.Count} GameUserSettings.ini files found; using the most recently saved one ({Path.GetFileName(Path.GetDirectoryName(path))}).");
         plan.SettingsFolder = Path.GetDirectoryName(path);
         byte[] data = File.ReadAllBytes(path);
+        if (SkipBlank(plan, path, data)) return;
         IniDocument ini;
         try { ini = FormatHandlers.Ini.Read(data).Content; }
         catch (FormatException e) { plan.Skip(SkipKind.UnsupportedFormat, $"GameUserSettings.ini unreadable: {e.Message}", plan.SettingsFolder); return; }
@@ -283,6 +284,7 @@ public static partial class Planner
         if (!File.Exists(path)) { plan.Skip(SkipKind.NotCreatedYet, "No cfg\\video.txt yet. Start the game once so it creates its settings.", dir); return; }
         plan.SettingsFolder = dir;
         var data = File.ReadAllBytes(path);
+        if (SkipBlank(plan, path, data)) return;
         KvSettingsDocument document;
         try
         {
@@ -348,6 +350,7 @@ public static partial class Planner
         if (plan.Files.Any(f => f.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
         { plan.Warnings.Add($"Rule lists {fileName} twice; second entry ignored"); return; }
         var data = File.ReadAllBytes(path);
+        if (SkipBlank(plan, path, data)) return;
         var edit = new FileEdit { Path = path, Original = data, Updated = data, Format = format };
         if (rf.SteamCloud || HasSteamCloudMarker(path))
             plan.Warnings.Add($"{fileName} syncs through Steam Cloud. If Steam asks which copy to keep next launch, pick the one on this PC.");

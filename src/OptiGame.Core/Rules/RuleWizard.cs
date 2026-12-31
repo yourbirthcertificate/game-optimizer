@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using OptiGame.Core.Formats;
 using OptiGame.Core.Library;
 using OptiGame.Core.Optimize;
+using OptiGame.Core.Safety;
 using Microsoft.Win32;
 
 namespace OptiGame.Core.Rules;
@@ -282,7 +283,7 @@ public static class RuleBuilder
         Directory.CreateDirectory(RuleSet.UserRulesDir);
         var path = Path.Combine(RuleSet.UserRulesDir, id + ".json");
         if (File.Exists(path) && !overwrite) throw new IOException($"{path} already exists. Choose another name or allow replacing it.");
-        File.WriteAllText(path, json);
+        DurableFile.Replace(path, json);
         return path;
     }
 }
