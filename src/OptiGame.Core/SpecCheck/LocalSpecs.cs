@@ -48,6 +48,9 @@ public sealed class LocalSpecs
     /// <summary>Free space on the fixed drive with the most room.</summary>
     public (string Id, double FreeGb)? BestDrive { get; private init; }
 
+    /// <summary>True for a saved PC: not the one this is running on, so the words and the storage check differ.</summary>
+    public bool Saved { get; private set; }
+
     public string OsName => OsVersion is { } v
         ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Windows {v:0.#}{(Is64Bit ? " 64-bit" : "")}")
         : "Unknown";
@@ -72,6 +75,24 @@ public sealed class LocalSpecs
             BestDrive = bestDrive,
         };
     }
+
+    /// <summary>This PC with a saved PC's parts in place of its own. Blank parts stay as they are.</summary>
+    public LocalSpecs With(PcBuild build)
+    {
+        bool swapped = build.Gpu.Length > 0;
+        // A card's memory comes with the card: the one here says nothing about the one swapped in.
+        var vram = build.VramGb ?? (swapped ? MemoryInName(build.Gpu) : VramGb);
+        // No drive: free space here says nothing about another PC, and an upgrade does not change it.
+        var pc = Describe(build.Cpu.Length > 0 ? build.Cpu : CpuName, swapped ? build.Gpu : GpuName, build.RamGb ?? RamGb, vram,
+            OsVersion, Is64Bit, testedDirectX: !swapped && DirectXTested ? DirectX : null);
+        pc.Saved = true;
+        return pc;
+    }
+
+    static double? MemoryInName(string gpu) =>
+        Regex.Match(gpu, @"\b(\d{1,2})\s*GB\b", RegexOptions.IgnoreCase) is { Success: true } m
+            ? double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)
+            : null;
 
     public static LocalSpecs From(HardwareInfo hw)
     {

@@ -11,6 +11,8 @@ Versions follow [Semantic Versioning](https://semver.org). The number lives in o
   by side, a one-row toolbar with "Defaults" behind a button, filters behind one button and a narrower list.
 - A game far above the minimum now says "Yes, it runs" in green when the recommended specs can't be checked or are not
   published. It used to show a yellow "Yes, at minimum".
+- "Can I Run It?" has an "Upgrades" tab: save another PC or planned parts, check any game against it, and compare
+  up to five across your installed and wanted games. Answers for a saved PC say so, on screen and in saved pictures.
 - "Can I Run It?" now has wanted games, pasted requirements and "Save image" (also on the Games page).
 - When Steam lists no usable requirements, PCGamingWiki's are used and the result says so. When the two differ, the
   result shows where.

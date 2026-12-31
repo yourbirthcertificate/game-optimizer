@@ -128,15 +128,15 @@ public sealed partial class RunViewModel
     async Task CheckWantedAsync()
     {
         var request = ++_wantedCheck;
-        var hw = _vm.Session?.Hw ?? _vm.Live.Profile;
         try
         {
-            var pc = await Task.Run(() => LocalSpecs.From(hw));
+            var pc = await PcAsync(Choice.Build);
             foreach (var row in Wanted)
             {
                 if (request != _wantedCheck || Tab != 1) return;
                 row.Headline = "Checking…";
                 var result = await CheckSavedAsync(row.Game, pc);
+                if (request != _wantedCheck) return;
                 var answer = result.Report is { } report ? Answer.From(report) : new Answer(AnswerTone.Unsure, "Can't fully tell", result.Problem);
                 (row.Tone, row.Headline, row.Line) = (answer.Tone, answer.Headline, answer.Line);
             }
@@ -157,14 +157,21 @@ public sealed partial class RunViewModel
             await PickAsync(new HitView(new SearchHit(game.Source, id, game.Title)));
             return;
         }
+        await ShowSavedPasteAsync(game);
+    }
+
+    async Task ShowSavedPasteAsync(WantedGame game)
+    {
         var request = ++_pick;
-        var hw = _vm.Session?.Hw ?? _vm.Live.Profile;
+        var choice = Choice;
+        _again = () => ShowSavedPasteAsync(game);
         try
         {
-            var pc = await Task.Run(() => LocalSpecs.From(hw));
+            var pc = await PcAsync(choice.Build);
             var result = await CheckSavedAsync(game, pc);
             if (request != _pick) return;
             ShowPasted(result, tab: 0);
+            Verdict.CheckedFor = CheckedFor(choice);
             SaveWantedText = "Saved in wanted";
         }
         catch (Exception e)

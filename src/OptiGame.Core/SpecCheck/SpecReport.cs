@@ -5,6 +5,9 @@ namespace OptiGame.Core.SpecCheck;
 /// <summary>The answer for one game: the words, and the rows behind them per published level.</summary>
 public sealed record SpecReport(SpecSummary Summary, LevelResult? Minimum, LevelResult? Recommended)
 {
+    /// <summary>True when the parts compared are a saved PC's.</summary>
+    public bool Saved { get; init; }
+
     public static SpecReport From(LocalSpecs pc, string? minimumHtml, string? recommendedHtml, bool installed) =>
         FromLevels(pc, RequirementLevel.FromSteam(minimumHtml), RequirementLevel.FromSteam(recommendedHtml), installed);
 
@@ -12,7 +15,12 @@ public sealed record SpecReport(SpecSummary Summary, LevelResult? Minimum, Level
     {
         LevelResult? Check(RequirementLevel? level) => level is null ? null : SpecVerdict.Compare(pc, level, installed);
         LevelResult? min = Check(minimum), rec = Check(recommended);
-        return new(SpecVerdict.Summarize(min, rec), min, rec);
+        var summary = SpecVerdict.Summarize(min, rec);
+        if (!pc.Saved) return new(summary, min, rec);
+
+        string Say(string text) => SpecVerdict.Say(true, text);
+        LevelResult? About(LevelResult? level) => level is null ? null : level with { Rows = level.Rows.Select(r => r with { Note = Say(r.Note) }).ToList() };
+        return new(summary with { Detail = Say(summary.Detail), Issues = summary.Issues.Select(Say).ToList() }, About(min), About(rec)) { Saved = true };
     }
 
     /// <summary>

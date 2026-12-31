@@ -9,6 +9,18 @@ public sealed record CheckResult(SpecReport? Report, string Name, string? SteamA
     public string Note { get; init; } = "";
 }
 
+/// <summary>What one lookup found, not yet compared with any PC. Without requirements, <see cref="Problem"/> says why.</summary>
+public sealed record GameLevels(string Name, string? SteamAppId, string SourceName, RequirementLevel? Minimum, RequirementLevel? Recommended)
+{
+    public string Problem { get; init; } = "";
+    /// <summary>Why the source is not the one you would expect.</summary>
+    public string Note { get; init; } = "";
+
+    public CheckResult Check(LocalSpecs pc, bool installed) => Problem.Length > 0
+        ? new(null, Name, SteamAppId, SourceName, Problem)
+        : new(SpecReport.FromLevels(pc, Minimum, Recommended, installed), Name, SteamAppId, SourceName) { Note = Note };
+}
+
 /// <summary>Looks a game up and compares it: by search hit, by Steam app id, or by exact title.</summary>
 public static class GameCheck
 {
@@ -18,31 +30,35 @@ public static class GameCheck
         return hits.FirstOrDefault(h => string.Equals(Plain(h.Name), Plain(title), StringComparison.OrdinalIgnoreCase));
     }
 
-    public static async Task<CheckResult> ForHitAsync(SearchHit hit, LocalSpecs pc, bool installed, CancellationToken ct = default)
+    public static async Task<CheckResult> ForHitAsync(SearchHit hit, LocalSpecs pc, bool installed, CancellationToken ct = default) =>
+        (await LevelsForHitAsync(hit, ct)).Check(pc, installed);
+
+    /// <summary>One lookup that can then be compared with any number of PCs.</summary>
+    public static async Task<GameLevels> LevelsForHitAsync(SearchHit hit, CancellationToken ct = default)
     {
-        if (hit.Source == "steam") return await ForSteamAsync(hit, pc, installed, ct);
+        if (hit.Source == "steam") return await SteamLevelsAsync(hit, ct);
         if (await RequirementSource.PcgwPageAsync(hit.Id, ct) is not { } page)
-            return new(null, hit.Name, null, "PCGamingWiki", "PCGamingWiki's page could not be read. Try again when you are online.");
+            return new(hit.Name, null, "PCGamingWiki", null, null) { Problem = "PCGamingWiki's page could not be read. Try again when you are online." };
         var (min, rec) = RequirementLevel.FromPcgw(page.Wikitext);
-        return new(SpecReport.FromLevels(pc, min, rec, installed), page.Name, page.SteamAppId, "PCGamingWiki");
+        return new(page.Name, page.SteamAppId, "PCGamingWiki", min, rec);
     }
 
     /// <summary>Steam's requirements; PCGamingWiki's when Steam has none that name a part.</summary>
-    static async Task<CheckResult> ForSteamAsync(SearchHit hit, LocalSpecs pc, bool installed, CancellationToken ct)
+    static async Task<GameLevels> SteamLevelsAsync(SearchHit hit, CancellationToken ct)
     {
         var blocks = await RequirementSource.SteamBlocksAsync(hit.Id, ct);
         var min = RequirementLevel.FromSteam(blocks?.Minimum);
         var rec = RequirementLevel.FromSteam(blocks?.Recommended);
         if (!Usable(min) && !Usable(rec) && await WikiAsync(hit.Id, ct) is { } wiki)
-            return new(SpecReport.FromLevels(pc, wiki.Minimum, wiki.Recommended, installed), hit.Name, hit.Id, "PCGamingWiki")
+            return new(hit.Name, hit.Id, "PCGamingWiki", wiki.Minimum, wiki.Recommended)
             {
                 Note = blocks is null
                     ? "Steam's requirements could not be read, so PCGamingWiki's are shown."
                     : "Steam lists no usable requirements, so PCGamingWiki's are shown.",
             };
         return blocks is null
-            ? new(null, hit.Name, hit.Id, "Steam", "Steam's requirements could not be read and nothing is cached. Try again when you are online.")
-            : new(SpecReport.FromLevels(pc, min, rec, installed), hit.Name, hit.Id, "Steam");
+            ? new(hit.Name, hit.Id, "Steam", null, null) { Problem = "Steam's requirements could not be read and nothing is cached. Try again when you are online." }
+            : new(hit.Name, hit.Id, "Steam", min, rec);
     }
 
     static bool Usable(RequirementLevel? level) => level is not null && (level.Cpus.Count > 0 || level.Gpus.Count > 0 || level.RamGb is not null);
@@ -66,14 +82,17 @@ public static class GameCheck
     }
 
     /// <summary>For a game in the library. Without an app id the title has to match exactly.</summary>
-    public static async Task<CheckResult> ForGameAsync(string? steamAppId, string title, LocalSpecs pc, bool installed, CancellationToken ct = default)
+    public static async Task<CheckResult> ForGameAsync(string? steamAppId, string title, LocalSpecs pc, bool installed, CancellationToken ct = default) =>
+        (await LevelsForGameAsync(steamAppId, title, ct)).Check(pc, installed);
+
+    public static async Task<GameLevels> LevelsForGameAsync(string? steamAppId, string title, CancellationToken ct = default)
     {
-        if (steamAppId is not null) return await ForHitAsync(new("steam", steamAppId, title), pc, installed, ct);
+        if (steamAppId is not null) return await LevelsForHitAsync(new("steam", steamAppId, title), ct);
         var hits = await RequirementSource.SearchAsync(title, ct);
         if (hits is null)
-            return new(null, title, null, "", "Steam and PCGamingWiki could not be reached. Try again when you are online.");
+            return new(title, null, "", null, null) { Problem = "Steam and PCGamingWiki could not be reached. Try again when you are online." };
         return Exact(hits, title) is { } hit
-            ? await ForHitAsync(hit, pc, installed, ct)
-            : new(null, title, null, "", "No Steam or PCGamingWiki page has this exact title. You can link a Steam app id in the game's Settings panel.");
+            ? await LevelsForHitAsync(hit, ct)
+            : new(title, null, "", null, null) { Problem = "No Steam or PCGamingWiki page has this exact title. You can link a Steam app id in the game's Settings panel." };
     }
 }

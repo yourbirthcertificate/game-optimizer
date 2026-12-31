@@ -16,6 +16,8 @@
                     </Border>
                 </Grid>
             </Border>
+            <TextBlock Text="{Binding Verdict.CheckedFor}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Foreground="{DynamicResource SystemFillColorCautionBrush}" Visibility="{Binding Verdict.HasCheckedFor, Converter={StaticResource BoolToVis}}" />
             <c:AnswerBadge DataContext="{Binding Verdict}" Margin="0,8,0,0" />
             <c:GaugePanel x:Name="Panel" DataContext="{Binding Verdict}" Margin="0,8,0,0" />
             <ItemsControl ItemsSource="{Binding Verdict.Levels}" Margin="0,14,0,0">

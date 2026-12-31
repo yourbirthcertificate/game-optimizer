@@ -4,6 +4,16 @@
              xmlns:c="clr-namespace:OptiGame.App.Controls">
     <UserControl.Resources>
         <c:InvertBoolToVisConverter x:Key="InvertBoolToVis" />
+        <!-- an answer's words in its colour; the DataContext has a Tone -->
+        <Style x:Key="ToneText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tone}" Value="Great"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Minimum"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Close"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="No"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
         <!-- one pasted field: label, a mark when it was guessed, and a box to correct it -->
         <DataTemplate x:Key="PasteFieldRow">
             <Grid Margin="0,0,0,6">
@@ -20,11 +30,28 @@
     <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,24,36,32" MaxWidth="1040">
             <TextBlock Text="Can I run it?" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="{Binding PcText}" Style="{StaticResource Secondary}" Margin="0,2,0,10" />
+            <TextBlock Text="{Binding PcText}" TextWrapping="Wrap" Margin="0,2,0,10">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSimulated}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10" Visibility="{Binding ShowPicker, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Check against" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice, Mode=TwoWay}" DisplayMemberPath="Name" MinWidth="220"
+                          AutomationProperties.Name="Check against" />
+            </StackPanel>
             <ListBox Style="{StaticResource Segmented}" SelectedIndex="{Binding Tab, Mode=TwoWay}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="What to check">
                 <ListBoxItem Content="Check a game" />
                 <ListBoxItem Content="{Binding WantedTab}" />
                 <ListBoxItem Content="Paste requirements" />
+                <ListBoxItem Content="Upgrades" />
             </ListBox>
 
             <!-- ============ search ============ -->
@@ -67,19 +94,8 @@
                                             <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding From}" Style="{StaticResource Secondary}" />
                                         </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding Headline}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Tone}" Value="Great"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" /></DataTrigger>
-                                                        <DataTrigger Binding="{Binding Tone}" Value="Minimum"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
-                                                        <DataTrigger Binding="{Binding Tone}" Value="Close"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
-                                                        <DataTrigger Binding="{Binding Tone}" Value="No"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Text="{Binding Headline}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
+                                                   Style="{StaticResource ToneText}" />
                                     </Grid>
                                 </Button>
                                 <Button Grid.Column="1" Content="Remove" Click="RemoveWanted_Click" Margin="6,0,0,0" Style="{StaticResource GhostButton}" />
@@ -116,6 +132,109 @@
                 </StackPanel>
             </StackPanel>
 
+            <!-- ============ upgrades ============ -->
+            <StackPanel Visibility="{Binding IsUpgradeTab, Converter={StaticResource BoolToVis}}">
+                <TextBlock Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Save another PC, or this one with parts you might buy, and see what changes for your installed and wanted games. A comparison looks each game up on Steam and PCGamingWiki." />
+                <TextBlock Text="{Binding PcStatus}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                           Visibility="{Binding HasPcStatus, Converter={StaticResource BoolToVis}}" />
+
+                <ItemsControl ItemsSource="{Binding PcRows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding Compare, Mode=TwoWay}" AutomationProperties.Name="{Binding Name, StringFormat='Compare {0}'}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Parts}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </CheckBox>
+                                <Button Grid.Column="1" Content="Edit" Click="EditPc_Click" Margin="6,0,0,0" Style="{StaticResource GhostButton}" />
+                                <Button Grid.Column="2" Content="Delete" Click="DeletePc_Click" Margin="6,0,0,0" Style="{StaticResource GhostButton}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="New PC" Click="NewPc_Click" HorizontalAlignment="Left" Margin="0,4,0,0" />
+
+                <Border Style="{StaticResource Card}" Margin="0,10,0,0" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+                    <StackPanel MaxWidth="520" HorizontalAlignment="Left" MinWidth="420">
+                        <TextBlock Text="Leave a part empty to keep this PC's. Free space is not checked for a saved PC." Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <TextBlock Text="Name" />
+                        <TextBox Text="{Binding FormName, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,2,0,8" AutomationProperties.Name="Name of this saved PC" />
+                        <TextBlock Text="Processor" />
+                        <TextBox Text="{Binding FormCpu, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Margin="0,2,0,2" AutomationProperties.Name="Processor" />
+                        <TextBlock Text="{Binding CpuRead}" Style="{StaticResource Secondary}" Margin="0,0,0,8" />
+                        <TextBlock Text="Graphics card" />
+                        <TextBox Text="{Binding FormGpu, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Margin="0,2,0,2" AutomationProperties.Name="Graphics card" />
+                        <TextBlock Text="{Binding GpuRead}" Style="{StaticResource Secondary}" Margin="0,0,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Memory (GB)" />
+                                <TextBox Text="{Binding FormRam, UpdateSourceTrigger=PropertyChanged}" MaxLength="8" Margin="0,2,0,0" AutomationProperties.Name="Memory in GB" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Video memory (GB)" />
+                                <TextBox Text="{Binding FormVram, UpdateSourceTrigger=PropertyChanged}" MaxLength="8" Margin="0,2,0,0" AutomationProperties.Name="Video memory in GB" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Save PC" Style="{DynamicResource AccentButtonStyle}" Click="SavePc_Click" Margin="0,0,6,0" />
+                            <Button Content="Cancel" Click="CancelPc_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Margin="0,16,0,0" Visibility="{Binding HasPcs, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Compare" Style="{DynamicResource AccentButtonStyle}" Click="Compare_Click" Margin="0,0,6,0"
+                                Visibility="{Binding IsPlanning, Converter={StaticResource InvertBoolToVis}}" />
+                        <Button Content="Stop" Click="StopPlan_Click" Visibility="{Binding IsPlanning, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding PlanStatus}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasPlanStatus, Converter={StaticResource BoolToVis}}" />
+                    <ItemsControl ItemsSource="{Binding Totals}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Pc}" FontWeight="SemiBold" FontSize="15" />
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Plan}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding From}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding Lines}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,1,0,0">
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="150" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Pc}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Headline}" FontWeight="SemiBold" Style="{StaticResource ToneText}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Change}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+
             <!-- ============ the result, under whichever tab asked for it ============ -->
             <StackPanel x:Name="Result" Margin="0,16,0,0" Visibility="{Binding ShowResult, Converter={StaticResource BoolToVis}}">
                 <!-- banner: the art, with only the name on it -->
@@ -144,6 +263,8 @@
                         </Border>
                     </Grid>
                 </Border>
+                <TextBlock Text="{Binding Verdict.CheckedFor}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Foreground="{DynamicResource SystemFillColorCautionBrush}" Visibility="{Binding Verdict.HasCheckedFor, Converter={StaticResource BoolToVis}}" />
                 <c:AnswerBadge DataContext="{Binding Verdict}" Margin="0,8,0,0" />
                 <WrapPanel Margin="0,8,0,8">
                     <Button Content="{Binding SaveWantedText}" Click="SaveWanted_Click" IsEnabled="{Binding CanSaveWanted}" Margin="0,0,6,0" />

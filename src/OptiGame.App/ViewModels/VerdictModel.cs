@@ -31,6 +31,11 @@ public sealed class VerdictModel : Observable
     public IReadOnlyList<string> Differences { get => _differences; set { if (Set(ref _differences, value)) Raise(nameof(HasDifferences)); } }
     public bool HasDifferences => Differences.Count > 0;
 
+    string _checkedFor = "";
+    /// <summary>Empty for this PC; otherwise which saved PC the answer is for. It goes on screen and on the saved picture.</summary>
+    public string CheckedFor { get => _checkedFor; set { if (Set(ref _checkedFor, value)) Raise(nameof(HasCheckedFor)); } }
+    public bool HasCheckedFor => CheckedFor.Length > 0;
+
     public bool IsShown { get => _shown; private set => Set(ref _shown, value); }
     public bool HasReport { get => _hasReport; private set => Set(ref _hasReport, value); }
     public AnswerTone Tone { get => _tone; private set { if (Set(ref _tone, value)) Raise(nameof(Glyph)); } }
@@ -68,7 +73,7 @@ public sealed class VerdictModel : Observable
         Gauges = Array.Empty<GaugeView>();
         Others = Array.Empty<string>();
         Levels = Array.Empty<LevelText>();
-        Headline = Line = StorageNote = Source = Note = "";
+        Headline = Line = StorageNote = Source = Note = CheckedFor = "";
         Differences = Array.Empty<string>();
         Tone = AnswerTone.Unsure;
     }
