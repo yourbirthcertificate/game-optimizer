@@ -7,6 +7,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using OptiGame.App.Controls;
 using OptiGame.App.ViewModels;
 using OptiGame.Core.Art;
 using OptiGame.Core.Library;
@@ -228,6 +229,11 @@ public partial class GamesPage : UserControl
     void ClearFilters_Click(object sender, RoutedEventArgs e)
     {
         _vm.Search = ""; _vm.StoreFilter = "All stores"; _vm.EngineFilter = "All engines"; _vm.OnlyCustom = false; _vm.OnlyPending = false; _vm.FilterIndex = 0;
+    }
+
+    void SaveImage_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } r) ReportImage.SaveAs(Owner, r.Verdict, r.Name, r.Banner);
     }
 
     void ChangeArt_Click(object sender, RoutedEventArgs e) => OpenMenu(sender, alignRight: false);

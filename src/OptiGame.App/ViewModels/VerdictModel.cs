@@ -21,6 +21,16 @@ public sealed class VerdictModel : Observable
     IReadOnlyList<string> _others = Array.Empty<string>();
     IReadOnlyList<LevelText> _levels = Array.Empty<LevelText>();
 
+    string _note = "";
+    IReadOnlyList<string> _differences = Array.Empty<string>();
+
+    /// <summary>Why the requirements come from somewhere unexpected.</summary>
+    public string Note { get => _note; private set { if (Set(ref _note, value)) Raise(nameof(HasNote)); } }
+    public bool HasNote => Note.Length > 0;
+    /// <summary>Where PCGamingWiki differs from Steam. It arrives after the answer.</summary>
+    public IReadOnlyList<string> Differences { get => _differences; set { if (Set(ref _differences, value)) Raise(nameof(HasDifferences)); } }
+    public bool HasDifferences => Differences.Count > 0;
+
     public bool IsShown { get => _shown; private set => Set(ref _shown, value); }
     public bool HasReport { get => _hasReport; private set => Set(ref _hasReport, value); }
     public AnswerTone Tone { get => _tone; private set { if (Set(ref _tone, value)) Raise(nameof(Glyph)); } }
@@ -41,13 +51,25 @@ public sealed class VerdictModel : Observable
     public IReadOnlyList<string> Others { get => _others; private set => Set(ref _others, value); }
     public IReadOnlyList<LevelText> Levels { get => _levels; private set => Set(ref _levels, value); }
 
+    /// <summary>Adds where PCGamingWiki differs. The answer is already on screen, so a failure here is silent.</summary>
+    public async Task CompareSourcesAsync(CheckResult result, LocalSpecs pc, bool installed, Func<bool> stillWanted)
+    {
+        try
+        {
+            var differences = await Task.Run(() => GameCheck.DifferencesAsync(result, pc, installed));
+            if (stillWanted()) Differences = differences;
+        }
+        catch (Exception) { }
+    }
+
     public void Clear()
     {
         IsShown = HasReport = false;
         Gauges = Array.Empty<GaugeView>();
         Others = Array.Empty<string>();
         Levels = Array.Empty<LevelText>();
-        Headline = Line = StorageNote = Source = "";
+        Headline = Line = StorageNote = Source = Note = "";
+        Differences = Array.Empty<string>();
         Tone = AnswerTone.Unsure;
     }
 
@@ -69,6 +91,8 @@ public sealed class VerdictModel : Observable
     public void Show(CheckResult result)
     {
         if (result.Report is not { } report) { Fail(result.Problem); return; }
+        Note = result.Note;
+        Differences = Array.Empty<string>();
         var answer = Answer.From(report);
         Tone = answer.Tone;
         Headline = answer.Headline;

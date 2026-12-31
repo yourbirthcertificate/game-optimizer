@@ -46,7 +46,7 @@ Current version: see [CHANGELOG.md](CHANGELOG.md).
 | **Dashboard** | The front screen: a big **Boost** button, Auto-boost switch, live memory, processor, graphics and power meters, and smart suggestions (memory pressure, a hot GPU, running on battery, power plan, which graphics chip a game uses). |
 | **Apps** | What could be closed to free memory. Closing is always your click, politely first (no force-kill unless you turn it on), with optional re-open afterwards. Browsers and documents are never pre-ticked and ask first. |
 | **Games** | One list for Steam, Epic, GOG and folders you add. A list on the left, the selected game on the right: art, quality steps with the recommended one marked, the exact changes with tick boxes, frame rate and display settings, **Boost**, **Use RTX GPU**, and **Apply** with **Undo**. Each game also shows whether this PC can run it, part by part. |
-| **Can I Run It?** | Type any game's name, installed or not. It shows a plain answer over the game's art and a gauge per part: this PC against the minimum and recommended specs. |
+| **Can I Run It?** | Type any game's name, installed or not. It shows a plain answer under the game's art and a gauge per part: this PC against the minimum and recommended specs. Save games you want, paste requirements from anywhere, and save an answer as a picture. |
 | **Settings** | Boost options, your laptop's own app (MSI Center and others), Game Spec Check, game art, updates, history and backups, profiles, benchmarks, the rule wizard, and import or export of your choices. |
 
 ### What auto-boost does (and never does)
@@ -360,8 +360,8 @@ pwsh installer/build.ps1        # app, command line tool and the setup program (
   The only verified built-in rule so far is VOID/BREAKER; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - The card scores and headroom bands are rough. Requirement lists say nothing about frame rate,
   so a recommendation is a starting point, not a prediction.
-- PCGamingWiki refuses the app's own lookups from some connections; those games fall back to
-  their release year.
+- PCGamingWiki sometimes refuses requests. A game it cannot be asked about uses Steam's list
+  alone, and recommendations fall back to the release year.
 - Display detection reads Windows' display configuration. Multi-display setups, fractional rates
   on real TVs and hot-plugging were tested with synthetic data and one laptop panel only.
 

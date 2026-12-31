@@ -146,8 +146,8 @@ public static class SpecVerdict
             {
                 Yours = "DirectX " + have.ToString(CultureInfo.InvariantCulture),
                 Status = have >= dx ? RowStatus.Pass : RowStatus.Fail,
-                Note = "Estimated from the card model.",
-                Evidence = "Estimated from the graphics card model, not tested on this PC.",
+                Note = pc.DirectXTested ? "" : "Estimated from the card model.",
+                Evidence = pc.DirectXTested ? "Direct3D on this PC reports this." : "Estimated from the graphics card model, not tested on this PC.",
             };
             rows.Add(row);
         }

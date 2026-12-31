@@ -11,6 +11,12 @@ Versions follow [Semantic Versioning](https://semver.org). The number lives in o
   by side, a one-row toolbar with "Defaults" behind a button, filters behind one button and a narrower list.
 - A game far above the minimum now says "Yes, it runs" in green when the recommended specs can't be checked or are not
   published. It used to show a yellow "Yes, at minimum".
+- "Can I Run It?" now has wanted games, pasted requirements and "Save image" (also on the Games page).
+- When Steam lists no usable requirements, PCGamingWiki's are used and the result says so. When the two differ, the
+  result shows where.
+- DirectX support is now asked from Direct3D on this PC instead of guessed from the card's name.
+- Fixed: PCGamingWiki stopped answering the app's lookup by Steam id, so its requirements were never used. Tabs and
+  segmented buttons are readable on the dark theme. Old cards written like "NVIDIA 9800 GT" are recognised.
 - A new "Can I Run It?" page checks any game by name through Steam and PCGamingWiki. What you type there is sent to
   both.
 

@@ -69,6 +69,8 @@ public static class Gauges
         var rows = new[] { report.Minimum, report.Recommended }
             .Where(l => l is not null).SelectMany(l => l!.Rows)
             .Where(r => !barred.Contains(r.Key) && r.Why != UnknownReason.NotListed)
+            // A shortage of space has its own line under these.
+            .Where(r => !(r.Key == "storage" && r.Status == RowStatus.Warn && report.Summary.StorageNote.Length > 0))
             .GroupBy(r => r.Key).ToList();
 
         var fine = rows.Where(g => g.All(r => r.Status == RowStatus.Pass)).Select(g => Name(g.Key, g.First().Label)).ToList();

@@ -16,7 +16,7 @@ public sealed record HitView(SearchHit Hit)
 }
 
 /// <summary>The "Can I Run It?" page: search for any game, installed or not, and compare it with this PC.</summary>
-public sealed class RunViewModel : Observable
+public sealed partial class RunViewModel : Observable
 {
     readonly MainViewModel _vm;
     string _query = "", _status = "", _name = "";
@@ -29,9 +29,40 @@ public sealed class RunViewModel : Observable
     {
         _vm = vm;
         vm.Live.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AppVm.Profile)) Raise(nameof(PcText)); };
+        LoadWanted();
     }
 
     public VerdictModel Verdict { get; } = new();
+
+    // ------------------------------------------------------------------ tabs: 0 check, 1 wanted, 2 paste
+
+    int _tab, _resultTab;
+
+    public int Tab
+    {
+        get => _tab;
+        set
+        {
+            if (value < 0 || !Set(ref _tab, value)) return;
+            Raise(nameof(IsSearchTab));
+            Raise(nameof(IsWantedTab));
+            Raise(nameof(IsPasteTab));
+            Raise(nameof(ShowResult));
+            if (value == 1) _ = CheckWantedAsync();
+        }
+    }
+
+    public bool IsSearchTab => Tab == 0;
+    public bool IsWantedTab => Tab == 1;
+    public bool IsPasteTab => Tab == 2;
+    /// <summary>The result stays with the tab that asked for it.</summary>
+    public bool ShowResult => Verdict.IsShown && Tab == _resultTab;
+
+    void ResultFor(int tab)
+    {
+        _resultTab = tab;
+        Raise(nameof(ShowResult));
+    }
 
     public string PcText
     {
@@ -88,25 +119,32 @@ public sealed class RunViewModel : Observable
     {
         var request = ++_pick;
         ++_search;   // a slower search must not reopen the list
+        CannotSave();
+        ResultFor(0);
         Results = Array.Empty<HitView>();
         Status = "";
         Name = picked.Name;
         Art = null;
         StoreUrl = null;
         Verdict.Busy();
+        Raise(nameof(ShowResult));
         var hw = _vm.Session?.Hw ?? _vm.Live.Profile;
         try
         {
-            var result = await Task.Run(() => GameCheck.ForHitAsync(picked.Hit, LocalSpecs.From(hw), installed: false));
+            var pc = await Task.Run(() => LocalSpecs.From(hw));
+            var result = await Task.Run(() => GameCheck.ForHitAsync(picked.Hit, pc, installed: false));
             if (request != _pick) return;
             Name = result.Name;
             Verdict.Show(result);
+            if (result.Report is not null) CanSave(picked.Hit with { Name = result.Name });
             StoreUrl = result.SteamAppId is { } id ? $"https://store.steampowered.com/app/{id}/"
                 : "https://www.pcgamingwiki.com/wiki/" + Uri.EscapeDataString(picked.Hit.Id.Replace(' ', '_'));
             if (result.SteamAppId is not { } appId) return;
             var network = _vm.Live.Settings.FetchArt;
+            var comparing = Verdict.CompareSourcesAsync(result, pc, installed: false, () => request == _pick);
             var file = await Task.Run(() => ArtService.BannerAsync(appId, network));
             if (request == _pick && file is not null) Art = Load(file);
+            await comparing;
         }
         catch (Exception e)
         {

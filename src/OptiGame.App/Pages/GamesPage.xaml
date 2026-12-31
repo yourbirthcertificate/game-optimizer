@@ -233,6 +233,8 @@
                                 <Button Content="{Binding Live.RowBoostText}" Click="BoostRow_Click" Margin="0,0,6,6" IsEnabled="{Binding CanBoost}" ToolTip="{Binding BoostTip}" />
                                 <Button Content="{Binding Live.UseGpuText}" Click="UseGpu_Click" Margin="0,0,6,6" Visibility="{Binding CanFixGpu, Converter={StaticResource BoolToVis}}"
                                         ToolTip="Tell Windows to run this game on your dedicated graphics card. Takes effect the next time the game starts." />
+                                <Button Content="Save image" Click="SaveImage_Click" Margin="0,0,6,6" Visibility="{Binding Verdict.HasReport, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="Save this answer as a picture" />
                                 <Button Content="Cover and icon…" Click="ChangeArt_Click" Style="{StaticResource GhostButton}" Margin="0,0,6,6" ToolTip="{Binding ArtSource, StringFormat=Cover from {0}}">
                                     <Button.ContextMenu>
                                         <ContextMenu>

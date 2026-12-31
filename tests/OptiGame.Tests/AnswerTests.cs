@@ -154,6 +154,15 @@ public sealed class AnswerTests
     }
 
     [Fact]
+    public void A_storage_warning_is_said_once()
+    {
+        var pc = LocalSpecs.Describe("AMD Ryzen 7 5800X", "NVIDIA GeForce RTX 3070", 32, 8, 11.0, true, ("C:", 10));
+        var report = SpecReport.From(pc, "<strong>Storage:</strong> 50 GB available space", null, installed: false);
+        Assert.NotEmpty(report.Summary.StorageNote);
+        Assert.DoesNotContain(Gauges.Others(report), line => line.StartsWith("Storage", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Windows_and_directx_share_one_line()
     {
         var fine = Gauges.Others(Report(Pc(), Html(os: "Windows 10", directx: "Version 12"), null));

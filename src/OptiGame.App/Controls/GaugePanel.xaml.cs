@@ -4,6 +4,12 @@ namespace OptiGame.App.Controls;
 
 public partial class GaugePanel : UserControl
 {
+    /// <summary>A saved picture lists the requirements itself, so the folded list is left out there.</summary>
+    public bool ShowFullRequirements
+    {
+        set => Full.Visibility = value ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+    }
+
     public GaugePanel()
     {
         InitializeComponent();
