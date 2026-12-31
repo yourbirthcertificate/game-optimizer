@@ -397,6 +397,26 @@ public partial class GamesPage : UserControl
         await LoadAsync();
     }
 
+    /// <summary>Installed programs and Start menu shortcuts that look like games. The person picks what to add.</summary>
+    async void FindOther_Click(object sender, RoutedEventArgs e)
+    {
+        if (S is null) return;
+        _vm.Status = "Looking through installed programs and the Start menu…";
+        var library = S.Scan.Games.ToList();
+        IReadOnlyList<Core.Library.Suggestion> found;
+        try { found = await Task.Run(() => Core.Library.Suggestions.Find(new Core.Library.WindowsScanEnv(), library)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _vm.Status = "The search did not finish: " + ex.Message; return; }
+        _vm.Status = "";
+        if (found.Count == 0) { Ui.Info(Owner, "No other installed programs or shortcuts look like games."); return; }
+        var dialog = new FoundGamesWindow(found, Owner);
+        if (dialog.ShowDialog() != true || S is null) return;
+        foreach (var s in dialog.Chosen)
+            if (!S.Prefs.ManualGames.Any(m => Core.Library.LibraryScanner.NormalizeDir(m.Path) == Core.Library.LibraryScanner.NormalizeDir(s.Folder)))
+                S.Prefs.ManualGames.Add(new ManualGame { Path = s.Folder, Name = s.Name });
+        S.Prefs.Save();
+        await LoadAsync();
+    }
+
     async void ManageFolders_Click(object sender, RoutedEventArgs e)
     {
         if (S is null) return;

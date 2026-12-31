@@ -426,7 +426,7 @@ public sealed partial class MainViewModel : Observable
 
     // ------------------------------------------------------------------ filters and selection
     public string Search { get => _search; set { if (Set(ref _search, value)) FilterChanged?.Invoke(); } }
-    public List<string> StoreFilters { get; } = new() { "All stores", "Steam", "Epic", "GOG", "Added by you" };
+    public List<string> StoreFilters { get; } = new() { "All stores", "Steam", "Epic", "GOG", "Xbox", "EA", "Ubisoft", "Battle.net", "itch", "Added by you" };
     public string StoreFilter { get => _storeFilter; set { if (Set(ref _storeFilter, value)) { Raise(nameof(FiltersLabel)); FilterChanged?.Invoke(); } } }
     public List<string> EngineFilters { get; } = new() { "All engines" };
     public string EngineFilter { get => _engineFilter; set { if (Set(ref _engineFilter, value)) { Raise(nameof(FiltersLabel)); FilterChanged?.Invoke(); } } }

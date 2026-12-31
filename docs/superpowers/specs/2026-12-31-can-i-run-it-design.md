@@ -1,6 +1,6 @@
 # Can I run it: Game Spec Check inside OptiGame+
 
-Date: 2026-12-31. Status: approved; stages 1 to 3 built.
+Date: 2026-12-31. Status: approved; stages 1 to 4 built.
 
 Changed after the author tried it (same day): the answer is a full-width strip under the art, not a box on it; a fifth
 answer, "Yes, it runs", covers a game at least 1.5x over the minimum whose recommended specs can't be checked or are

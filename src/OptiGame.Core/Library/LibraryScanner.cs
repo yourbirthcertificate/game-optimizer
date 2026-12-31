@@ -11,7 +11,7 @@ public sealed class ScanResult
     public List<string> Notes { get; } = new();
 }
 
-/// <summary>Finds installed games from Steam and Epic. Read-only: never runs or opens game files for writing.</summary>
+/// <summary>Finds installed games from Steam, Epic, GOG and the other launchers. Read-only: never runs or opens game files for writing.</summary>
 public static class LibraryScanner
 {
     // Steam tools and runtimes that are not games.
@@ -24,6 +24,7 @@ public static class LibraryScanner
         ScanSteam(r);
         ScanEpic(r);
         ScanGog(r);
+        Launchers.Scan(r, new WindowsScanEnv());
         if (manual is not null) AddManual(r, manual);
         var merged = Deduplicate(r.Games);
         r.Games.Clear();
@@ -39,11 +40,11 @@ public static class LibraryScanner
         catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).ToLowerInvariant(); }
     }
 
-    static int Priority(string store) => store switch { "Steam" => 0, "Epic" => 1, "GOG" => 2, _ => 3 };
+    static int Priority(string store) => store switch { "Steam" => 0, "Epic" => 1, "GOG" => 2, "Manual" => 9, _ => 3 };
 
     /// <summary>
     /// One entry per install folder. When several sources report the same folder, the first by
-    /// Steam, Epic, GOG, manual order keeps its id and name, and the entry lists every source.
+    /// Steam, Epic, GOG, other launcher, manual order keeps its id and name, and the entry lists every source.
     /// </summary>
     public static List<GameInfo> Deduplicate(IEnumerable<GameInfo> games)
     {
