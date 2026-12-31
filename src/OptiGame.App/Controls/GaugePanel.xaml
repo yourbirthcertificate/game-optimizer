@@ -1,0 +1,83 @@
+<UserControl x:Class="OptiGame.App.Controls.GaugePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:OptiGame.App.Controls">
+    <!-- DataContext: VerdictModel. One gauge per part, then the parts with no number. -->
+    <Border Style="{StaticResource Card}" Visibility="{Binding HasReport, Converter={StaticResource BoolToVis}}">
+        <StackPanel Grid.IsSharedSizeScope="True">
+            <ItemsControl ItemsSource="{Binding Gauges}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,14" Background="Transparent" ToolTip="{Binding Tip}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Short" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Width="190" Margin="0,0,14,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Yours}" Style="{StaticResource Secondary}" />
+                            </StackPanel>
+                            <c:GaugeBar Grid.Column="1" Value="{Binding Value}" MinMark="{Binding MinMark}" RecMark="{Binding RecMark}" VerticalAlignment="Center"
+                                        Track="{DynamicResource ControlFillColorSecondaryBrush}" Mark="{DynamicResource TextFillColorPrimaryBrush}">
+                                <c:GaugeBar.Style>
+                                    <Style TargetType="c:GaugeBar">
+                                        <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding State}" Value="Short"><Setter Property="Fill" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Bad"><Setter Property="Fill" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </c:GaugeBar.Style>
+                            </c:GaugeBar>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" MinWidth="110" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" Margin="0,2,8,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding State}" Value="Short"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="Bad"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Short}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="The faint line is the minimum, the solid line is recommended." Style="{StaticResource Secondary}"
+                       Visibility="{Binding HasGauges, Converter={StaticResource BoolToVis}}" />
+            <ItemsControl ItemsSource="{Binding Others}" Margin="0,8,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding StorageNote}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                       Visibility="{Binding HasStorageNote, Converter={StaticResource BoolToVis}}" />
+
+            <Expander Header="Full requirements" Margin="0,10,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Margin="4">
+                    <ItemsControl ItemsSource="{Binding Levels}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Secondary}" /></DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Source}" Style="{StaticResource Secondary}" />
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </Border>
+</UserControl>

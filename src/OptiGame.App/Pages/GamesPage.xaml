@@ -210,6 +210,8 @@
                                                 </Style>
                                             </Image.Style>
                                         </Image>
+                                        <c:AnswerBadge DataContext="{Binding Verdict}" Margin="14" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                                       Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}" />
                                     </Grid>
                                 </Border>
                                 <StackPanel Margin="16,12,16,14">
@@ -227,12 +229,12 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                         <Button Style="{StaticResource Link}" Content="Open settings folder" Click="OpenFolder_Click" Visibility="{Binding CanOpenFolder, Converter={StaticResource BoolToVis}}" />
+                                        <Button Style="{StaticResource Link}" Content="Open in Game Spec Check" Click="SpecCheck_Click" Visibility="{Binding HasSpecCheck, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
                                     <WrapPanel Margin="0,10,0,0">
                                         <Button Content="{Binding Live.RowBoostText}" Click="BoostRow_Click" Margin="0,0,6,6" IsEnabled="{Binding CanBoost}" ToolTip="{Binding BoostTip}" />
                                         <Button Content="{Binding Live.UseGpuText}" Click="UseGpu_Click" Margin="0,0,6,6" Visibility="{Binding CanFixGpu, Converter={StaticResource BoolToVis}}"
                                                 ToolTip="Tell Windows to run this game on your dedicated graphics card. Takes effect the next time the game starts." />
-                                        <Button Content="Can this PC run it?" Click="CheckSpecs_Click" Margin="0,0,6,6" IsEnabled="{Binding CanCheck}" ToolTip="{Binding CheckTip}" ToolTipService.ShowOnDisabled="True" />
                                         <Button Content="Cover and icon…" Click="ChangeArt_Click" Style="{StaticResource GhostButton}" Margin="0,0,6,6" ToolTip="{Binding ArtSource, StringFormat=Cover from {0}}">
                                             <Button.ContextMenu>
                                                 <ContextMenu>
@@ -249,6 +251,9 @@
                                 </StackPanel>
                             </StackPanel>
                         </Border>
+
+                        <!-- can this PC run it: by how much, part by part -->
+                        <c:GaugePanel DataContext="{Binding Verdict}" Margin="0,8,0,0" />
 
                         <!-- running: why Apply is blocked -->
                         <Border Margin="0,8,0,0" CornerRadius="4" Padding="12,9" BorderThickness="1" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
@@ -369,29 +374,6 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </Expander>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- can this PC run it: shown once asked -->
-                        <Border Style="{StaticResource Card}" Margin="0,4,0,4" Visibility="{Binding HasVerdict, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding VerdictHeadline}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding VerdictDetail}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding VerdictIssues}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="{Binding HasVerdictIssues, Converter={StaticResource BoolToVis}}" />
-                                <ItemsControl ItemsSource="{Binding VerdictLines}" Margin="0,8,0,0">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Margin="0,0,0,8">
-                                                <TextBlock Text="{Binding Part}" FontWeight="SemiBold" FontSize="12" />
-                                                <TextBlock Text="{Binding Yours}" FontSize="12" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding Minimum}" FontSize="12" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding Recommended}" FontSize="12" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <Button Style="{StaticResource Link}" Content="Open in Game Spec Check" Click="SpecCheck_Click" HorizontalAlignment="Left"
-                                        Visibility="{Binding HasSpecCheck, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
                         </Border>
 

@@ -1,0 +1,38 @@
+<UserControl x:Class="OptiGame.App.Controls.AnswerBadge"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext: VerdictModel. The answer on a solid colour, so it reads over any art. -->
+    <Border CornerRadius="8" Padding="16,8,18,10" HorizontalAlignment="Left" MaxWidth="560">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tone}" Value="Great">
+                        <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                        <Setter Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tone}" Value="Minimum">
+                        <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                        <Setter Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tone}" Value="Close">
+                        <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                        <Setter Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tone}" Value="No">
+                        <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                        <Setter Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <StackPanel AutomationProperties.LiveSetting="Polite">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" FontSize="24" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock Text="{Binding Headline}" FontFamily="{StaticResource Display}" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Text="{Binding Line}" FontSize="13" TextWrapping="Wrap" />
+        </StackPanel>
+    </Border>
+</UserControl>
