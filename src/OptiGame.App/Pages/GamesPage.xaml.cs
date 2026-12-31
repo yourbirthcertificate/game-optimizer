@@ -228,7 +228,7 @@ public partial class GamesPage : UserControl
 
     void ClearFilters_Click(object sender, RoutedEventArgs e)
     {
-        _vm.Search = ""; _vm.StoreFilter = "All stores"; _vm.EngineFilter = "All engines"; _vm.OnlyCustom = false; _vm.OnlyPending = false; _vm.FilterIndex = 0;
+        _vm.Search = ""; _vm.StoreFilter = "All stores"; _vm.EngineFilter = "All engines"; _vm.OnlyCustom = false; _vm.OnlyPending = false; _vm.OnlyCantRun = false; _vm.FilterIndex = 0;
     }
 
     void SaveImage_Click(object sender, RoutedEventArgs e)
@@ -314,12 +314,9 @@ public partial class GamesPage : UserControl
         r.RefreshLive();
     }
 
-    async void SpecCheck_Click(object sender, RoutedEventArgs e)
-    {
-        if (RowOf(sender) is not { } r || S is null) return;
-        var res = await SpecCheckLauncher.OpenForAsync(r.Game, S.AppIdFor(r.Game), r.Live.Store.Data.SpecCheckPath);
-        r.Live.Message = res.Ok ? $"{r.Name}: {res.Message}" : res.Message;
-    }
+    void Play_Click(object sender, RoutedEventArgs e) => RowOf(sender)?.Play();
+
+    async void CheckAll_Click(object sender, RoutedEventArgs e) => await _vm.CheckAllAsync();
 
     // ------------------------------------------------------------------ previews and applying
 

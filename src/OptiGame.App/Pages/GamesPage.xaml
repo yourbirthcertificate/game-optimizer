@@ -31,6 +31,22 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding BadgeGlyph}" FontFamily="{StaticResource Icons}" FontSize="13" HorizontalAlignment="Right" Margin="0,0,2,2" Background="Transparent"
+                               ToolTip="{Binding BadgeText}" AutomationProperties.Name="{Binding BadgeText}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasBadge}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeTone}" Value="Great"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeTone}" Value="Minimum"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeTone}" Value="Close"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeTone}" Value="No"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <Border Style="{StaticResource Chip}" Background="{DynamicResource AccentFillColorSecondaryBrush}" Padding="6,0" Margin="0,0,0,2" HorizontalAlignment="Right"
                             Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="custom" FontSize="10" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
@@ -146,10 +162,17 @@
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <StackPanel Margin="0,0,0,6">
-                    <ToggleButton x:Name="FiltersToggle" Content="{Binding FiltersLabel}" HorizontalAlignment="Stretch" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ToggleButton x:Name="FiltersToggle" Content="{Binding FiltersLabel}" HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="1" Content="{Binding CheckAllText}" Click="CheckAll_Click" Margin="6,0,0,0" ToolTip="See which games this PC can run" />
+                    </Grid>
+                    <TextBlock Text="{Binding CheckStatus}" Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Visibility="{Binding HasCheckStatus, Converter={StaticResource BoolToVis}}" />
                     <StackPanel Margin="0,6,0,0" Visibility="{Binding IsChecked, ElementName=FiltersToggle, Converter={StaticResource BoolToVis}}">
                         <ComboBox ItemsSource="{Binding StoreFilters}" SelectedItem="{Binding StoreFilter}" Margin="0,0,0,4" AutomationProperties.Name="Store filter" />
                         <ComboBox ItemsSource="{Binding EngineFilters}" SelectedItem="{Binding EngineFilter}" Margin="0,0,0,4" AutomationProperties.Name="Engine filter" />
+                        <ToggleButton Content="Can't run" IsChecked="{Binding OnlyCantRun}" HorizontalAlignment="Stretch" Margin="0,0,0,4" ToolTip="Only games below their minimum specs" />
                         <UniformGrid Rows="1">
                             <ToggleButton Content="Waiting" IsChecked="{Binding OnlyPending}" HorizontalAlignment="Stretch" Margin="0,0,2,0" ToolTip="Only games with changes waiting" />
                             <ToggleButton Content="Mine" IsChecked="{Binding OnlyCustom}" HorizontalAlignment="Stretch" Margin="2,0,0,0" ToolTip="Only games where you made your own choices" />
@@ -233,6 +256,8 @@
                                 <Button Content="{Binding Live.RowBoostText}" Click="BoostRow_Click" Margin="0,0,6,6" IsEnabled="{Binding CanBoost}" ToolTip="{Binding BoostTip}" />
                                 <Button Content="{Binding Live.UseGpuText}" Click="UseGpu_Click" Margin="0,0,6,6" Visibility="{Binding CanFixGpu, Converter={StaticResource BoolToVis}}"
                                         ToolTip="Tell Windows to run this game on your dedicated graphics card. Takes effect the next time the game starts." />
+                                <Button Content="Play" Click="Play_Click" Margin="0,0,6,6" IsEnabled="{Binding IsRunning, Converter={StaticResource InvertBool}}"
+                                        Visibility="{Binding CanPlay, Converter={StaticResource BoolToVis}}" ToolTip="Start it through its launcher" />
                                 <Button Content="Save image" Click="SaveImage_Click" Margin="0,0,6,6" Visibility="{Binding Verdict.HasReport, Converter={StaticResource BoolToVis}}"
                                         ToolTip="Save this answer as a picture" />
                                 <Button Content="Cover and icon…" Click="ChangeArt_Click" Style="{StaticResource GhostButton}" Margin="0,0,6,6" ToolTip="{Binding ArtSource, StringFormat=Cover from {0}}">
@@ -255,7 +280,6 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <Button Style="{StaticResource Link}" Content="Open settings folder" Click="OpenFolder_Click" Visibility="{Binding CanOpenFolder, Converter={StaticResource BoolToVis}}" />
-                                <Button Style="{StaticResource Link}" Content="Open in Game Spec Check" Click="SpecCheck_Click" Visibility="{Binding HasSpecCheck, Converter={StaticResource BoolToVis}}" />
                             </WrapPanel>
                             <TextBlock Text="{Binding GpuText}" Style="{StaticResource Secondary}" Margin="0,2,0,0" Visibility="{Binding ShowGpuText, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>

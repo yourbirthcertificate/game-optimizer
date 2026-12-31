@@ -11,6 +11,9 @@ Versions follow [Semantic Versioning](https://semver.org). The number lives in o
   by side, a one-row toolbar with "Defaults" behind a button, filters behind one button and a narrower list.
 - A game far above the minimum now says "Yes, it runs" in green when the recommended specs can't be checked or are not
   published. It used to show a yellow "Yes, at minimum".
+- The games list marks whether this PC can run each game ("Check all"), with a "Can't run" filter. A "Play" button
+  starts a game through Steam, Epic or GOG.
+- The link to the separate Game Spec Check app is gone: its checks are built in. `speccheck --open` is removed.
 - "Can I Run It?" has an "Upgrades" tab: save another PC or planned parts, check any game against it, and compare
   up to five across your installed and wanted games. Answers for a saved PC say so, on screen and in saved pictures.
 - "Can I Run It?" now has wanted games, pasted requirements and "Save image" (also on the Games page).

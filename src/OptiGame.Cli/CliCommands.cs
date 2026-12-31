@@ -570,19 +570,8 @@ public static partial class Cli
     static async Task<int> SpecCheck(List<string> argv)
     {
         var name = Opt(argv, "--game").FirstOrDefault();
-        bool open = argv.Remove("--open");
         NoMore(argv);
-        if (name is not null && !open) return await Verdict(name);
-        var live = new OptiGame.Core.Live.LiveStore(AppPaths.DataDir);
-        var install = OptiGame.Core.SpecCheck.SpecCheckLauncher.Locate(live.Data.SpecCheckPath);
-        Console.WriteLine(install is null ? "Game Spec Check was not found." : $"Game Spec Check: {install.Path} (version {install.Version})");
-        if (name is null || install is null) return install is null ? 1 : 0;
-        var s = Load(quietNotes: true);
-        var game = s.Find(name);
-        if (game is null) return Fail($"No single game matches '{name}'.");
-        var res = await OptiGame.Core.SpecCheck.SpecCheckLauncher.OpenForAsync(game, s.AppIdFor(game), live.Data.SpecCheckPath);
-        Console.WriteLine(res.Message + (res.Url is null ? "" : "  " + res.Url));
-        return res.Ok ? 0 : 1;
+        return name is null ? Fail("Use: optigame-cli speccheck --game NAME") : await Verdict(name);
     }
 
     static async Task<int> Verdict(string name)
