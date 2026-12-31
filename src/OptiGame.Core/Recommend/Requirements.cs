@@ -249,15 +249,8 @@ public static partial class RequirementSource
     /// <summary>(recommended, minimum) graphics text from PCGamingWiki's Windows requirements template.</summary>
     public static (string? rec, string? min) PcgwGpu(string wikitext)
     {
-        foreach (Match block in PcgwBlock().Matches(wikitext))
+        foreach (var p in PcgwWindowsBlocks(wikitext))
         {
-            var p = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var line in Regex.Split("\n" + block.Groups[1].Value, @"\n\s*\|"))
-            {
-                int eq = line.IndexOf('=');
-                if (eq > 0) p[line[..eq].Trim()] = WikiClean(line[(eq + 1)..]);
-            }
-            if (!(p.GetValueOrDefault("OSfamily") ?? "").Contains("windows", StringComparison.OrdinalIgnoreCase)) continue;
             string? Alts(string prefix)
             {
                 var vals = new[] { "", "2", "3" }.Select(n => p.GetValueOrDefault(prefix + "GPU" + n) ?? "").Where(v => v.Length > 0).ToList();
@@ -266,6 +259,21 @@ public static partial class RequirementSource
             return (Alts("rec"), Alts("min"));
         }
         return (null, null);
+    }
+
+    /// <summary>The parameters of each Windows requirements template on a page.</summary>
+    internal static IEnumerable<Dictionary<string, string>> PcgwWindowsBlocks(string wikitext)
+    {
+        foreach (Match block in PcgwBlock().Matches(wikitext))
+        {
+            var p = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var line in Regex.Split("\n" + block.Groups[1].Value, @"\n\s*\|"))
+            {
+                int eq = line.IndexOf('=');
+                if (eq > 0) p[line[..eq].Trim()] = WikiClean(line[(eq + 1)..]);
+            }
+            if ((p.GetValueOrDefault("OSfamily") ?? "").Contains("windows", StringComparison.OrdinalIgnoreCase)) yield return p;
+        }
     }
 
     static string WikiClean(string v)

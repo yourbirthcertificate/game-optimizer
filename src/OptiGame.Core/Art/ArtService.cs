@@ -116,6 +116,34 @@ public static class ArtService
         finally { if (own) http.Dispose(); }
     }
 
+    /// <summary>
+    /// Wide key art for a Steam app that need not be installed: the cached copy, else (when network art is allowed)
+    /// the hero image or the header, else whatever Steam's own cache holds. Null when there is none.
+    /// </summary>
+    public static async Task<string?> BannerAsync(string appId, bool network, HttpClient? http = null, CancellationToken ct = default)
+    {
+        if (appId.Length is 0 or > 12 || !appId.All(char.IsAsciiDigit)) return null;
+        var path = Path.Combine(Dir, "store_" + appId + ".img");
+        if (File.Exists(path)) return path;
+        if (!network) return SteamLocal(appId);
+
+        var own = http is null;
+        http ??= NewClient();
+        try
+        {
+            foreach (var url in new[] { SteamHeroUrl(appId), SteamHeaderUrl(appId) })
+            {
+                if (await DownloadAsync(http, url, ct) is not { } bytes) continue;
+                Directory.CreateDirectory(Dir);
+                await File.WriteAllBytesAsync(path, bytes, ct);
+                return path;
+            }
+            return SteamLocal(appId);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+        finally { if (own) http.Dispose(); }
+    }
+
     static async Task<byte[]?> DownloadAsync(HttpClient http, string url, CancellationToken ct)
     {
         try
