@@ -298,7 +298,7 @@ the parsed file back reproduces the original byte for byte.
 ## What it sends over the internet
 
 Only Steam app ids, to Steam's store API and PCGamingWiki, to read published requirements for
-games the tool can change. The **Can I Run It?** page sends what you type in its search box to
+games the tool can change and, when you compare saved PCs, for your installed and wanted games. The **Can I Run It?** page sends what you type in its search box to
 Steam's store search and PCGamingWiki, and a game without a Steam app id is looked up by its exact
 title when you select it or compare saved PCs. Game art (switch off in Settings) sends the Steam app id, the GOG
 product id, or, for a game with neither, its exact title to Steam's store search (and to
