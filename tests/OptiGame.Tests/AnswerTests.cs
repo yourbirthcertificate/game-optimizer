@@ -99,6 +99,7 @@ public sealed class AnswerTests
 
     [Theory]
     [InlineData("2048 GB RAM")]
+    [InlineData("8192 GB RAM")]
     [InlineData("1 MB RAM")]
     public void Gauges_stay_inside_the_track(string asked)
     {
