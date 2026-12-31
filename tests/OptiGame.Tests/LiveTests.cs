@@ -123,9 +123,10 @@ public sealed class LiveTests : IDisposable
         {
             dummyBg = Process.Start(new ProcessStartInfo("ping.exe", "-t 127.0.0.1") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true });
             dummyWin = Process.Start(new ProcessStartInfo("powershell.exe",
-                "-NoProfile -WindowStyle Hidden -Command \"Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.Form; $f.Text='OptiGameDummy'; [void][System.Windows.Forms.Application]::Run($f)\"")
-            { UseShellExecute = false, CreateNoWindow = true });
-            await Task.Delay(2500);
+                "-NoProfile -WindowStyle Hidden -Command \"Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.Form; $f.Text='OptiGameDummy'; $f.Add_Shown({ [Console]::Out.WriteLine('shown') }); [void][System.Windows.Forms.Application]::Run($f)\"")
+            { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });
+            // The window says when it is up: on a busy machine PowerShell can take far longer than a fixed pause.
+            Assert.Equal("shown", await dummyWin!.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(60)));
 
             uint? before = Booster.ReadPriority(dummyBg!.Id);
             var gBg = new AppGroup { Key = "ping", Name = "dummy ping", Path = @"C:\Windows\System32\PING.EXE", Pids = new List<int> { dummyBg.Id }, Tier = Tier.Background };
