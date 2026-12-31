@@ -46,6 +46,7 @@ public static partial class Planner
                 return;
             }
             bytes = ConfigPaths.ReadBounded(path);
+            if (SkipBlank(plan, path, bytes)) return;
             document = FormatHandlers.Kv.Read(bytes);
         }
         catch (Exception ex) when (ex is FormatException or DecoderFallbackException)

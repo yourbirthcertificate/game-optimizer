@@ -52,7 +52,7 @@ public sealed class RegistryEdit
 public enum PlanStatus { Ready, NothingToChange, Skipped, Running }
 
 /// <summary>Why a game (or part of it) could not be optimized. Drives the explanation and the offered actions.</summary>
-public enum SkipKind { None, NoHandler, NotCreatedYet, LocationNotFound, UnsupportedFormat, Ambiguous, Running }
+public enum SkipKind { None, NoHandler, NotCreatedYet, LocationNotFound, UnsupportedFormat, Ambiguous, Running, Blank }
 
 public enum PlanAction { OpenSettingsFolder, AddRule, LaunchOnceAndRescan, CloseGame }
 
@@ -123,6 +123,7 @@ public sealed class GamePlan
         SkipKind.UnsupportedFormat => "Settings format not supported",
         SkipKind.Ambiguous => "Settings are ambiguous; left alone",
         SkipKind.Running => "Game is running",
+        SkipKind.Blank => "Settings file is blank",
         _ => Skipped.FirstOrDefault() ?? "Skipped",
     };
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using OptiGame.Core.Hardware;
+using OptiGame.Core.Safety;
 
 namespace OptiGame.Core.Optimize;
 
@@ -242,7 +243,11 @@ public sealed class Prefs
         {
             migrated = true;
             if (keepV1Copy)
-                try { File.Copy(AppPaths.PrefsFile, AppPaths.PrefsFile + $".v{Math.Max(1, p.Version)}.bak", overwrite: false); }
+                try
+                {
+                    var copy = AppPaths.PrefsFile + $".v{Math.Max(1, p.Version)}.bak";
+                    if (!File.Exists(copy)) DurableFile.Replace(copy, File.ReadAllBytes(AppPaths.PrefsFile));
+                }
                 catch (IOException) { }
         }
         p.LegacyPerGame = null;
@@ -270,9 +275,7 @@ public sealed class Prefs
     public void Save()
     {
         Directory.CreateDirectory(AppPaths.DataDir);
-        var tmp = AppPaths.PrefsFile + ".tmp";
-        File.WriteAllText(tmp, ToJson());
-        File.Move(tmp, AppPaths.PrefsFile, overwrite: true);
+        DurableFile.Replace(AppPaths.PrefsFile, ToJson());
     }
 
     /// <summary>Points the requirement lookup at the shared cache folders saved here.</summary>
