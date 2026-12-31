@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using OptiGame.App.Controls;
 using OptiGame.App.ViewModels;
 
 namespace OptiGame.App.Pages;
@@ -42,6 +43,30 @@ public partial class RunPage : UserControl
     }
 
     async void Pick(HitView hit) => await _vm.PickAsync(hit);
+
+    static WantedRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as WantedRow;
+
+    async void Wanted_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } row) await _vm.OpenWantedAsync(row);
+    }
+
+    void RemoveWanted_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } row) _vm.RemoveWanted(row);
+    }
+
+    void ReadPaste_Click(object sender, RoutedEventArgs e) => _vm.ReadPaste();
+
+    async void ComparePaste_Click(object sender, RoutedEventArgs e)
+    {
+        await _vm.ComparePasteAsync();
+        if (_vm.ShowResult) Result.BringIntoView();
+    }
+
+    void SaveWanted_Click(object sender, RoutedEventArgs e) => _vm.SaveWanted();
+
+    void SaveImage_Click(object sender, RoutedEventArgs e) => ReportImage.SaveAs(Window.GetWindow(this)!, _vm.Verdict, _vm.Name, _vm.Art);
 
     void Store_Click(object sender, RoutedEventArgs e)
     {

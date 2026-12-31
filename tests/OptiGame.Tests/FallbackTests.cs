@@ -54,6 +54,23 @@ public sealed class FallbackTests : IDisposable
     static Task<CheckResult> Check() => GameCheck.ForHitAsync(new("steam", App, "Test Game"), Pc(), installed: false);
 
     [Fact]
+    public void Only_game_pages_linking_to_exactly_this_app_are_looked_at()
+    {
+        static string Row(string title, string url) => $"{{\"title\":\"{title}\",\"url\":\"{url}\"}}";
+        var json = "{\"query\":{\"exturlusage\":[" + string.Join(",",
+            Row("The big list of DRM-free games on Steam", "https://store.steampowered.com/app/1091500/?utm=x"),
+            Row("Another game", "https://store.steampowered.com/app/10915001/"),
+            Row("Cyberpunk 2077", "https://store.steampowered.com/app/1091500/?utm=x"),
+            Row("Cyberpunk 2077", "https://store.steampowered.com/app/1091500")) + "]}}";
+        Assert.Equal(new[] { "Cyberpunk 2077" }, RequirementSource.ParsePcgwLinks(json, "1091500"));
+    }
+
+    [Theory]
+    [InlineData("{\"error\":{\"code\":\"permissiondenied\"}}")]
+    [InlineData("<html>blocked</html>")]
+    public void A_refusal_is_not_an_empty_answer(string body) => Assert.Null(RequirementSource.ParsePcgwLinks(body, "1091500"));
+
+    [Fact]
     public async Task A_game_Steam_lists_nothing_for_uses_PCGamingWiki_and_says_so()
     {
         Steam(null);
@@ -92,6 +109,12 @@ public sealed class FallbackTests : IDisposable
         var differences = await GameCheck.DifferencesAsync(await Check(), Pc(), installed: false);
         Assert.Contains("Minimum memory: Steam asks for 8 GB, PCGamingWiki for 12 GB.", differences);
     }
+
+    [Theory]
+    [InlineData("NVIDIA 9800 GT 1GB / AMD HD 4870 1GB", "GeForce 9800 GT")]   // Steam's own wording for GTA V
+    [InlineData("Nvidia 8800 GT", "GeForce 8800 GT")]
+    public void A_GeForce_written_without_the_word_GeForce_is_still_found(string text, string card) =>
+        Assert.Contains(GpuMatcher.Match(text), g => g.Name == card);
 
     static SpecReport Graphics(string card) => SpecReport.From(Pc(), "<strong>Graphics:</strong> " + card, null, installed: false);
 

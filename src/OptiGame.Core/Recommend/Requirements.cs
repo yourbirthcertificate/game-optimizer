@@ -176,27 +176,38 @@ public static partial class RequirementSource
 
     static async Task<JsonNode?> FetchPcgwTitleAsync(string appId, CancellationToken ct)
     {
-        // The wiki's Cargo query API maps a Steam app id to its page. The appid.php redirect is the fallback.
+        // The wiki refuses Cargo queries and its appid.php redirect to this client, so: which pages link to the
+        // app's store page, and which of them names this id in its infobox.
+        var url = "https://www.pcgamingwiki.com/w/api.php?action=query&list=exturlusage&format=json&eunamespace=0&eulimit=50" +
+                  "&euprotocol=https&euquery=store.steampowered.com%2Fapp%2F" + Uri.EscapeDataString(appId);
+        using var resp = await Pcgw.SendAsync(url, ct);
+        resp.EnsureSuccessStatusCode();
+        // A refusal must not be cached as "no page", so it counts as a failed lookup.
+        var titles = ParsePcgwLinks(await resp.Content.ReadAsStringAsync(ct), appId)
+            ?? throw new HttpRequestException("PCGamingWiki did not answer the lookup");
+        foreach (var title in titles.Take(3))
+            if (await PcgwPageAsync(title, ct) is { } page && page.SteamAppId == appId)
+                return new JsonObject { ["title"] = page.Name };
+        return new JsonObject { ["title"] = null };
+    }
+
+    /// <summary>
+    /// Game pages linking to exactly this app's store page, list pages left out. Null when the body is not an
+    /// answer to the question.
+    /// </summary>
+    public static IReadOnlyList<string>? ParsePcgwLinks(string json, string appId)
+    {
         try
         {
-            var where = Uri.EscapeDataString($"Infobox_game.Steam_AppID HOLDS \"{appId}\"");
-            using var q = await Pcgw.SendAsync("https://www.pcgamingwiki.com/w/api.php?action=cargoquery&format=json&limit=1" +
-                                               "&tables=Infobox_game&fields=Infobox_game._pageName%3DPage&where=" + where, ct);
-            if (q.IsSuccessStatusCode && JsonNode.Parse(await q.Content.ReadAsStringAsync(ct))?["cargoquery"] is JsonArray rows)
-                return new JsonObject { ["title"] = rows.Count > 0 ? rows[0]?["title"]?["Page"]?.GetValue<string>() : null };
+            if (JsonNode.Parse(json)?["query"]?["exturlusage"] is not JsonArray rows) return null;
+            var exact = new Regex(@"store\.steampowered\.com/app/" + Regex.Escape(appId) + @"(?!\d)", RegexOptions.IgnoreCase);
+            return rows.OfType<JsonObject>()
+                .Where(r => r["url"] is JsonValue u && u.TryGetValue<string>(out var link) && exact.IsMatch(link))
+                .Select(r => r["title"]?.ToString() ?? "")
+                .Where(t => t.Length > 0 && !t.StartsWith("The big list", StringComparison.OrdinalIgnoreCase) && !t.StartsWith("List of", StringComparison.OrdinalIgnoreCase))
+                .Distinct().ToList();
         }
-        catch (JsonException) { }
-        using var resp = await Pcgw.SendAsync($"https://www.pcgamingwiki.com/api/appid.php?appid={appId}", ct);
-        // Only a redirect or a plain answer means "this is (or is not) the page". A refusal or a server
-        // error must not be cached as "no page", so it counts as a failed lookup.
-        int code = (int)resp.StatusCode;
-        if (code is not ((>= 200 and < 400) or 404))
-            throw new HttpRequestException($"PCGamingWiki answered {code}", null, resp.StatusCode);
-        var loc = resp.Headers.Location?.ToString() ?? "";
-        int at = loc.IndexOf("/wiki/", StringComparison.Ordinal);
-        string? title = at < 0 ? null : Uri.UnescapeDataString(loc[(at + 6)..]).Replace('_', ' ');
-        if (title is not null && title.StartsWith("Special:", StringComparison.OrdinalIgnoreCase)) title = null;
-        return new JsonObject { ["title"] = title };
+        catch (Exception e) when (e is JsonException or InvalidOperationException) { return null; }
     }
 
     static async Task<JsonNode?> FetchPcgwPageAsync(string title, CancellationToken ct)

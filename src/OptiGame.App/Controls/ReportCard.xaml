@@ -1,0 +1,39 @@
+<UserControl x:Class="OptiGame.App.Controls.ReportCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:OptiGame.App.Controls"
+             FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
+    <!-- What "Save image" draws. DataContext: ReportData. It holds part names and requirements, never a path. -->
+    <Border Padding="28" Width="900" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+        <StackPanel>
+            <TextBlock Text="OptiGame+  ·  Can I run it?" Style="{StaticResource Secondary}" Margin="0,0,0,10" />
+            <Border CornerRadius="8" c:RoundClip.Radius="8" Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                <Grid MinHeight="90">
+                    <Image Source="{Binding Art}" Height="220" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding HasArt, Converter={StaticResource BoolToVis}}" />
+                    <Border VerticalAlignment="Bottom" Padding="16,18,16,10" Background="#B3000000">
+                        <TextBlock Text="{Binding Name}" Foreground="White" FontFamily="{StaticResource Display}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+            <c:AnswerBadge DataContext="{Binding Verdict}" Margin="0,8,0,0" />
+            <c:GaugePanel x:Name="Panel" DataContext="{Binding Verdict}" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding Verdict.Levels}" Margin="0,14,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                            <ItemsControl ItemsSource="{Binding Lines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Secondary}" TextWrapping="Wrap" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Verdict.Source}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Date}" Style="{StaticResource Secondary}" />
+        </StackPanel>
+    </Border>
+</UserControl>

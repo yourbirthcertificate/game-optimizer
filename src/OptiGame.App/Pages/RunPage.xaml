@@ -2,29 +2,122 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:OptiGame.App.Controls">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <UserControl.Resources>
+        <c:InvertBoolToVisConverter x:Key="InvertBoolToVis" />
+        <!-- one pasted field: label, a mark when it was guessed, and a box to correct it -->
+        <DataTemplate x:Key="PasteFieldRow">
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="96" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" MaxLength="400" AutomationProperties.Name="{Binding Label}" />
+                <TextBlock Grid.Column="2" Text="guessed" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                           ToolTip="Read from a line without a label, or no exact part is named. Worth a look."
+                           Visibility="{Binding Guessed, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,24,36,32" MaxWidth="1040">
             <TextBlock Text="Can I run it?" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="Type any game's name, installed or not. What you type is sent to Steam and PCGamingWiki. Nothing about your PC is sent." Style="{StaticResource Secondary}" />
             <TextBlock Text="{Binding PcText}" Style="{StaticResource Secondary}" Margin="0,2,0,10" />
-
-            <TextBox x:Name="Search" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" FontSize="18" Padding="12,9"
-                     AutomationProperties.Name="Game name" KeyDown="Search_KeyDown" />
-            <TextBlock Text="{Binding Status}" Style="{StaticResource Secondary}" Margin="2,6,0,0"
-                       Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
-            <ListBox x:Name="Hits" ItemsSource="{Binding Results}" MaxHeight="320" Margin="0,4,0,0" KeyDown="Hits_KeyDown" MouseLeftButtonUp="Hits_Click"
-                     HorizontalContentAlignment="Stretch" Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding From}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                        </DockPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
+            <ListBox Style="{StaticResource Segmented}" SelectedIndex="{Binding Tab, Mode=TwoWay}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="What to check">
+                <ListBoxItem Content="Check a game" />
+                <ListBoxItem Content="{Binding WantedTab}" />
+                <ListBoxItem Content="Paste requirements" />
             </ListBox>
 
-            <StackPanel Margin="0,16,0,0" Visibility="{Binding Verdict.IsShown, Converter={StaticResource BoolToVis}}">
+            <!-- ============ search ============ -->
+            <StackPanel Visibility="{Binding IsSearchTab, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Type any game's name, installed or not. What you type is sent to Steam and PCGamingWiki. Nothing about your PC is sent." Style="{StaticResource Secondary}" Margin="0,0,0,8" />
+                <TextBox x:Name="Search" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" FontSize="18" Padding="12,9"
+                         AutomationProperties.Name="Game name" KeyDown="Search_KeyDown" />
+                <TextBlock Text="{Binding Status}" Style="{StaticResource Secondary}" Margin="2,6,0,0"
+                           Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                <ListBox x:Name="Hits" ItemsSource="{Binding Results}" MaxHeight="320" Margin="0,4,0,0" KeyDown="Hits_KeyDown" MouseLeftButtonUp="Hits_Click"
+                         HorizontalContentAlignment="Stretch" Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding From}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+
+            <!-- ============ wanted ============ -->
+            <StackPanel Visibility="{Binding IsWantedTab, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding WantedStatus}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                           Visibility="{Binding HasWantedStatus, Converter={StaticResource BoolToVis}}" />
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasWanted, Converter={StaticResource InvertBoolToVis}}">
+                    <TextBlock TextWrapping="Wrap" Text="Nothing saved yet. Check a game or paste its requirements, then choose Save to wanted." />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Wanted}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,8" Click="Wanted_Click"
+                                        AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Line}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding From}" Style="{StaticResource Secondary}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Headline}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="Great"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="Minimum"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="Close"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="No"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Button>
+                                <Button Grid.Column="1" Content="Remove" Click="RemoveWanted_Click" Margin="6,0,0,0" Style="{StaticResource GhostButton}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- ============ paste ============ -->
+            <StackPanel Visibility="{Binding IsPasteTab, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Paste requirements from a store page, a forum post or a box. Nothing is sent anywhere." Style="{StaticResource Secondary}" Margin="0,0,0,8" />
+                <TextBlock Text="Game name" Style="{StaticResource Secondary}" />
+                <TextBox Text="{Binding PasteTitle, UpdateSourceTrigger=PropertyChanged}" MaxLength="160" Margin="0,2,0,8" AutomationProperties.Name="Name of the pasted game" />
+                <TextBlock Text="Requirements" Style="{StaticResource Secondary}" />
+                <TextBox Text="{Binding PasteText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" Height="150" MaxLength="6000"
+                         VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Margin="0,2,0,8" AutomationProperties.Name="Pasted requirements" />
+                <Button Content="Read it" Click="ReadPaste_Click" HorizontalAlignment="Left" />
+                <TextBlock Text="{Binding PasteStatus}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding HasPasteStatus, Converter={StaticResource BoolToVis}}" />
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding HasReview, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Minimum" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding PasteMinimum}" ItemTemplate="{StaticResource PasteFieldRow}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Recommended" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding PasteRecommended}" ItemTemplate="{StaticResource PasteFieldRow}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding PasteUnused}" Style="{StaticResource Secondary}" TextWrapping="Wrap" Visibility="{Binding HasPasteUnused, Converter={StaticResource BoolToVis}}" />
+                    <Button Content="Compare" Style="{DynamicResource AccentButtonStyle}" Click="ComparePaste_Click" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ============ the result, under whichever tab asked for it ============ -->
+            <StackPanel x:Name="Result" Margin="0,16,0,0" Visibility="{Binding ShowResult, Converter={StaticResource BoolToVis}}">
                 <!-- banner: the art, with only the name on it -->
                 <Border CornerRadius="8" Background="{DynamicResource ControlFillColorSecondaryBrush}" c:RoundClip.Radius="8">
                     <Border.Style>
@@ -52,8 +145,12 @@
                     </Grid>
                 </Border>
                 <c:AnswerBadge DataContext="{Binding Verdict}" Margin="0,8,0,0" />
-                <Button Style="{StaticResource Link}" Content="Store or wiki page" ToolTip="{Binding StoreUrl}" Click="Store_Click" HorizontalAlignment="Left" Margin="-6,6,0,6"
-                        Visibility="{Binding HasStoreUrl, Converter={StaticResource BoolToVis}}" />
+                <WrapPanel Margin="0,8,0,8">
+                    <Button Content="{Binding SaveWantedText}" Click="SaveWanted_Click" IsEnabled="{Binding CanSaveWanted}" Margin="0,0,6,0" />
+                    <Button Content="Save image" Click="SaveImage_Click" Margin="0,0,6,0" Visibility="{Binding Verdict.HasReport, Converter={StaticResource BoolToVis}}" />
+                    <Button Style="{StaticResource Link}" Content="Store or wiki page" ToolTip="{Binding StoreUrl}" Click="Store_Click"
+                            Visibility="{Binding HasStoreUrl, Converter={StaticResource BoolToVis}}" />
+                </WrapPanel>
                 <c:GaugePanel DataContext="{Binding Verdict}" />
             </StackPanel>
         </StackPanel>

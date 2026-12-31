@@ -227,6 +227,8 @@
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
                 <Style TargetType="ListBoxItem">
+                    <!-- without this the unselected text is black, which cannot be read on the dark theme -->
+                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                     <Setter Property="Margin" Value="1,0" />
                     <Setter Property="Template">

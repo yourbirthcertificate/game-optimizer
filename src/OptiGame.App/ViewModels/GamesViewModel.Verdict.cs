@@ -39,10 +39,12 @@ public sealed partial class GameRow
 
         try
         {
-            var result = await Task.Run(() => GameCheck.ForGameAsync(appId, Game.Name, LocalSpecs.From(session.Hw), installed: true));
+            var pc = await Task.Run(() => LocalSpecs.From(session.Hw));
+            var result = await Task.Run(() => GameCheck.ForGameAsync(appId, Game.Name, pc, installed: true));
             if (request != _verdictRequest) return;
             Verdict.Show(result);
             if (result.Report is null) _verdictFor = null;   // try again the next time it is selected
+            else await Verdict.CompareSourcesAsync(result, pc, installed: true, () => request == _verdictRequest);
         }
         catch (Exception e)
         {

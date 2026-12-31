@@ -143,7 +143,8 @@ public static partial class GpuMatcher
     /// <summary>Every graphics card named in the text.</summary>
     public static List<GpuMatch> Match(string? text)
     {
-        var toks = Tokens(text, GpuStop);
+        // Old listings write "NVIDIA 9800 GT"; the table has "GeForce 9800 GT".
+        var toks = Tokens(OldGeForce().Replace(text ?? "", "$0GeForce "), GpuStop);
         var hits = Scan(toks);
         var covered = new HashSet<int>(hits.SelectMany(h => Enumerable.Range(h.s, h.e - h.s)));
 
@@ -210,6 +211,7 @@ public static partial class GpuMatcher
     public static GpuMatch? Identify(string name) => Match(name).MaxBy(c => c.Score);
 
     [GeneratedRegex(@"[a-z]+|\d+(?:\.\d+)?")] private static partial Regex TokenRx();
+    [GeneratedRegex(@"\bnvidia\s+(?=[6-9]\d00(?!\d))", RegexOptions.IgnoreCase)] private static partial Regex OldGeForce();
     [GeneratedRegex(@"\((?:r|tm|c)\)|[®™©]", RegexOptions.IgnoreCase)] private static partial Regex Marks();
     [GeneratedRegex(@"^[1-9]0{2,3}$")] private static partial Regex SeriesNum();
     [GeneratedRegex(@"\bMX\d|\d{3}MX|RTX 4050|RTX 3050 Ti|RTX 2050|GTX 1650 Ti|Radeon \d{3}M|Vega (3|6|8|10|11)$|Iris|UHD|^HD |Arc 1\d\d|GMA", RegexOptions.IgnoreCase)]
