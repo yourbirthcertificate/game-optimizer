@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org). The number lives in one place,
 `Directory.Build.props`; the app, the setup program, the updater and the exe properties all read it.
 
+## Unreleased
+
+- "Can I run it?" is built in. Every game's page shows the answer over its art, with a gauge for graphics, processor and
+  memory: this PC against the minimum and recommended specs. It replaces the "Can this PC run it?" button.
+- A new "Can I Run It?" page checks any game by name through Steam and PCGamingWiki. What you type there is sent to
+  both.
+
 ## 1.2.1
 
 Setup program only. The app itself is the same as 1.2.0.

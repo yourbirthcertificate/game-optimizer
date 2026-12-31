@@ -37,7 +37,8 @@ The author plays on the same PC the code runs on, often while you work.
    byte-exact undo test.
 6. Nothing guessed: if a value cannot be read with confidence, skip it with a reason. Never compute a list index by
    assumption; read it from the file.
-7. Network: GET only, a generic user agent, only ids (or an exact title where a game has no id), from an allowlist of
+7. Network: GET only, a generic user agent, only ids (or an exact title where a game has no id, or the words typed
+   into the Can I Run It search box), from an allowlist of
    hosts, cached, and fully optional (`--offline`). Nothing about the PC is sent. Treat everything fetched as untrusted.
 
 ## Conventions

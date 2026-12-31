@@ -26,6 +26,7 @@
                 <ListBoxItem Tag="&#xE80F;" Content="Dashboard" AutomationProperties.Name="Dashboard" />
                 <ListBoxItem Tag="&#xE71D;" Content="Apps" AutomationProperties.Name="Apps" />
                 <ListBoxItem Tag="&#xE7FC;" Content="Games" AutomationProperties.Name="Games" />
+                <ListBoxItem Tag="&#xE721;" Content="Can I Run It?" AutomationProperties.Name="Can I Run It?" />
                 <ListBoxItem Tag="&#xE713;" Content="Settings" AutomationProperties.Name="Settings" />
             </ListBox>
         </DockPanel>

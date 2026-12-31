@@ -14,9 +14,9 @@ They share one game list, one hardware profile and one Windows 11 look.
 
 OptiGame+ is the sister project of
 [Game Spec Check](https://github.com/yourbirthcertificate/game-spec-check), which answers
-whether this PC can run a game. Each game has a **Can this PC run it?** button that compares this PC
-with the requirements Steam lists (a C# port of Game Spec Check's check). If Game Spec Check is installed,
-a link opens the game there. They share the graphics card table, and OptiGame+ reuses the
+whether this PC can run a game. That check is now built in (a C# port): every game's page shows the
+answer, and **Can I Run It?** checks any game by name. If Game Spec Check is installed,
+a link opens a game there. They share the graphics card table, and OptiGame+ reuses the
 requirement lookups Game Spec Check has already cached.
 
 ## Screenshots
@@ -45,7 +45,8 @@ Current version: see [CHANGELOG.md](CHANGELOG.md).
 |---|---|
 | **Dashboard** | The front screen: a big **Boost** button, Auto-boost switch, live memory, processor, graphics and power meters, and smart suggestions (memory pressure, a hot GPU, running on battery, power plan, which graphics chip a game uses). |
 | **Apps** | What could be closed to free memory. Closing is always your click, politely first (no force-kill unless you turn it on), with optional re-open afterwards. Browsers and documents are never pre-ticked and ask first. |
-| **Games** | One list for Steam, Epic, GOG and folders you add. A list on the left, the selected game on the right: art, quality steps with the recommended one marked, the exact changes with tick boxes, frame rate and display settings, **Boost**, **Use RTX GPU**, **Can this PC run it?**, and **Apply** with **Undo**. |
+| **Games** | One list for Steam, Epic, GOG and folders you add. A list on the left, the selected game on the right: art, quality steps with the recommended one marked, the exact changes with tick boxes, frame rate and display settings, **Boost**, **Use RTX GPU**, and **Apply** with **Undo**. Each game also shows whether this PC can run it, part by part. |
+| **Can I Run It?** | Type any game's name, installed or not. It shows a plain answer over the game's art and a gauge per part: this PC against the minimum and recommended specs. |
 | **Settings** | Boost options, your laptop's own app (MSI Center and others), Game Spec Check, game art, updates, history and backups, profiles, benchmarks, the rule wizard, and import or export of your choices. |
 
 ### What auto-boost does (and never does)
@@ -297,7 +298,9 @@ the parsed file back reproduces the original byte for byte.
 ## What it sends over the internet
 
 Only Steam app ids, to Steam's store API and PCGamingWiki, to read published requirements for
-games the tool can change. Game art (switch off in Settings) sends the Steam app id, the GOG
+games the tool can change. The **Can I Run It?** page sends what you type in its search box to
+Steam's store search and PCGamingWiki, and a game without a Steam app id is looked up by its exact
+title when you select it. Game art (switch off in Settings) sends the Steam app id, the GOG
 product id, or, for a game with neither, its exact title to Steam's store search (and to
 SteamGridDB only if you set a key). The update check is one request to GitHub's releases API. Answers are cached for a week in `%LOCALAPPDATA%\GameOpt\cache`, and
 Game Spec Check's cache is read too (`optigame-cli shared-cache add <checkout>\.cache` for a source
