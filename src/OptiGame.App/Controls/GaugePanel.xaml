@@ -5,19 +5,24 @@
     <!-- DataContext: VerdictModel. One gauge per part, then the parts with no number. -->
     <Border Style="{StaticResource Card}" Visibility="{Binding HasReport, Converter={StaticResource BoolToVis}}">
         <StackPanel>
-            <ItemsControl ItemsSource="{Binding Gauges}">
+            <ItemsControl ItemsSource="{Binding Gauges}" Margin="0,0,-24,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid VerticalAlignment="Top" Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <!-- label and result on one line, the bar under it: it still reads in a narrow column -->
-                        <StackPanel Margin="0,0,0,12" Background="Transparent" ToolTip="{Binding Tip}">
+                        <StackPanel Margin="0,0,24,14" Background="Transparent" ToolTip="{Binding Tip}">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Yours}" Style="{StaticResource Secondary}" />
+                                    <TextBlock Text="{Binding Label}" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Yours}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Bottom">
-                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" Margin="0,2,8,0">
+                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" FontSize="15" Margin="0,3,8,0">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
@@ -28,7 +33,7 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding Short}" />
+                                    <TextBlock Text="{Binding Short}" FontSize="17" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Grid>
                             <c:GaugeBar Value="{Binding Value}" MinMark="{Binding MinMark}" RecMark="{Binding RecMark}" Margin="0,2,0,0"

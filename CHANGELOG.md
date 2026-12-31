@@ -7,6 +7,10 @@ Versions follow [Semantic Versioning](https://semver.org). The number lives in o
 
 - "Can I run it?" is built in. Every game's page shows the answer over its art, with a gauge for graphics, processor and
   memory: this PC against the minimum and recommended specs. It replaces the "Can this PC run it?" button.
+- The Games page is laid out again: the art with the game's name on it, the answer as a full-width strip, gauges side
+  by side, a one-row toolbar with "Defaults" behind a button, filters behind one button and a narrower list.
+- A game far above the minimum now says "Yes, it runs" in green when the recommended specs can't be checked or are not
+  published. It used to show a yellow "Yes, at minimum".
 - A new "Can I Run It?" page checks any game by name through Steam and PCGamingWiki. What you type there is sent to
   both.
 

@@ -45,6 +45,36 @@ public sealed class AnswerTests
         Assert.Equal("Your processor and memory hold it back from recommended.", a.Line);
     }
 
+    static string Vague() => Html(cpu: "Quantum Flux 9000", gpu: "Quantum Pixel 9000", ram: "16 GB RAM");
+
+    [Fact]
+    public void Far_above_the_minimum_runs_when_recommended_cannot_be_read()
+    {
+        var a = Answer.From(Report(Pc(), Html(cpu: "Core i3-6100", gpu: "GeForce GTX 750 Ti"), Vague()));
+        Assert.Equal(AnswerTone.Great, a.Tone);
+        Assert.Equal("Yes, it runs", a.Headline);
+        Assert.Equal("Well above the minimum. The recommended specs could not be checked.", a.Line);
+    }
+
+    [Fact]
+    public void Far_above_the_minimum_runs_when_only_the_minimum_is_published()
+    {
+        var a = Answer.From(Report(Pc(), Html(cpu: "Core i3-6100", gpu: "GeForce GTX 750 Ti"), null));
+        Assert.Equal(AnswerTone.Great, a.Tone);
+        Assert.Equal("Yes, it runs", a.Headline);
+        Assert.Equal("Well above the minimum. No recommended specs are published.", a.Line);
+    }
+
+    [Theory]
+    [InlineData("Ryzen 5 1600", "GeForce RTX 3060 Ti")]   // graphics only just ahead
+    [InlineData("Ryzen 7 3700X", "GeForce GTX 750 Ti")]   // processor only just ahead
+    public void Just_above_the_minimum_stays_at_minimum(string cpu, string gpu)
+    {
+        var a = Answer.From(Report(Pc(), Html(cpu: cpu, gpu: gpu), Vague()));
+        Assert.Equal(AnswerTone.Minimum, a.Tone);
+        Assert.Equal("Yes, at minimum", a.Headline);
+    }
+
     [Fact]
     public void Near_the_minimum_is_only_just()
     {

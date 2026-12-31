@@ -22,25 +22,23 @@
                                Visibility="{Binding HasSmallIcon, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                 </Border>
-                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding EngineText}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                    <StackPanel Orientation="Horizontal">
                         <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,6,0" />
                         <TextBlock Text="{Binding StepSummary}" Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding Game.SourcesText, Mode=OneWay, StringFormat='  ·  {0}'}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
-                        <Border Style="{StaticResource Chip}" Background="{DynamicResource AccentFillColorSecondaryBrush}" Padding="6,0" Margin="0,0,4,0"
-                                Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="custom" FontSize="10" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                        </Border>
-                        <Border Style="{StaticResource Chip}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" Padding="6,0"
-                                Visibility="{Binding ShowRunningBanner, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Running" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                        </Border>
-                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource AccentFillColorSecondaryBrush}" Padding="6,0" Margin="0,0,0,2" HorizontalAlignment="Right"
+                            Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="custom" FontSize="10" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" Padding="6,0" HorizontalAlignment="Right"
+                            Visibility="{Binding ShowRunningBanner, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Running" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </Border>
                 </StackPanel>
                 <!-- batch tick box: shown on hover, or on every row once something is ticked -->
                 <CheckBox x:Name="Cb" IsChecked="{Binding IsSelected}" Visibility="Collapsed" MinWidth="0" Margin="-6,-8,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
@@ -67,24 +65,34 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Title, filter segments, search, actions -->
+        <!-- One row: title, which games, search, defaults, actions. The status line sits under it. -->
         <Grid Grid.Row="0">
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="Games" Style="{StaticResource PageTitle}" />
-                <TextBlock Text="{Binding Status}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" MaxWidth="250" ToolTip="{Binding Status}" />
-            </StackPanel>
-            <ListBox Grid.Column="1" Style="{StaticResource Segmented}" SelectedIndex="{Binding FilterIndex, Mode=TwoWay}" VerticalAlignment="Bottom" Margin="16,0,0,2"
+            <TextBlock Text="Games" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+            <ListBox Grid.Column="1" Style="{StaticResource Segmented}" SelectedIndex="{Binding FilterIndex, Mode=TwoWay}" VerticalAlignment="Center" Margin="16,0,0,0"
                      AutomationProperties.Name="Which games to show">
                 <ListBoxItem Content="{Binding CanChangeLabel}" />
                 <ListBoxItem Content="{Binding SkippedLabel}" />
                 <ListBoxItem Content="{Binding AllLabel}" />
             </ListBox>
-            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,2">
-                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="140" Margin="0,0,8,0" AutomationProperties.Name="Search games"
-                         ToolTip="Search games" />
+            <Grid Grid.Column="2" Margin="12,0,8,0" MaxWidth="420" VerticalAlignment="Center">
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search games" />
+                <TextBlock Text="Search" TextWrapping="NoWrap" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                <ToggleButton x:Name="DefaultsToggle" Content="Defaults" Margin="0,0,6,0" ToolTip="{Binding DefaultsSummary}" AutomationProperties.Name="Defaults for all games" />
                 <Button Style="{StaticResource GhostButton}" Content="&#xE72C;" FontFamily="{StaticResource Icons}" Click="Rescan_Click" ToolTip="Rescan (F5)" AutomationProperties.Name="Rescan" />
                 <Button Style="{StaticResource GhostButton}" Content="&#xE8F4;" FontFamily="{StaticResource Icons}" Click="AddFolder_Click" ToolTip="Add a game folder" AutomationProperties.Name="Add a game folder" />
                 <Button Style="{StaticResource GhostButton}" Content="&#xE712;" FontFamily="{StaticResource Icons}" Click="More_Click" ToolTip="More" AutomationProperties.Name="More">
@@ -99,31 +107,26 @@
                     </Button.ContextMenu>
                 </Button>
             </StackPanel>
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Text="{Binding Status}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" Margin="0,4,0,0" />
         </Grid>
 
-        <!-- Defaults for all games: one line, expands -->
-        <Expander Grid.Row="1" Margin="0,12,0,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-            <Expander.Header>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE9E9;" Style="{StaticResource IconText}" Margin="0,0,10,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="Defaults for all games" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding DefaultsSummary}" Style="{StaticResource Secondary}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-            </Expander.Header>
-            <Grid Margin="4,6,4,4">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <!-- Defaults for all games: opened from the toolbar -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,10,0,0" Visibility="{Binding IsChecked, ElementName=DefaultsToggle, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="200" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
+                <TextBlock Grid.ColumnSpan="3" Text="{Binding DefaultsSummary}" Style="{StaticResource Secondary}" Margin="0,0,0,8" TextWrapping="Wrap" />
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
                     <TextBlock Text="Quality for all games" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding GlobalLabel}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Margin="10,0,24,0">
+                <StackPanel Grid.Row="1" Grid.Column="1" Margin="10,0,24,0">
                     <Slider x:Name="GlobalSlider" Minimum="-3" Maximum="3" Value="{Binding GlobalOffset, Mode=TwoWay}"
                             AutomationProperties.Name="Quality offset for all games" IsEnabled="{Binding Busy, Converter={StaticResource InvertBool}}" />
                     <Canvas x:Name="GlobalTicks" Height="22" ClipToBounds="False" />
                 </StackPanel>
-                <Button Grid.Column="2" Content="Back to recommended" Click="UseRecommended_Click" VerticalAlignment="Center" />
-                <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0">
+                <Button Grid.Row="1" Grid.Column="2" Content="Back to recommended" Click="UseRecommended_Click" VerticalAlignment="Center" />
+                <WrapPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,8,0,0">
                     <TextBlock Text="Default profile" Style="{StaticResource Label}" />
                     <ComboBox ItemsSource="{Binding DefaultProfileChoices}" SelectedValuePath="Key" SelectedValue="{Binding DefaultProfile}"
                               Width="170" Margin="0,0,8,0" AutomationProperties.Name="Default profile" ToolTip="{Binding DefaultProfileText}" />
@@ -133,21 +136,26 @@
                               Width="300" AutomationProperties.Name="Gaming display" ToolTip="Used for resolution and the automatic frame cap. Windows display settings are never changed." />
                 </WrapPanel>
             </Grid>
-        </Expander>
+        </Border>
 
         <!-- Master (list) and detail -->
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="370" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="270" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 
             <!-- ============ list ============ -->
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <WrapPanel Margin="0,0,0,6">
-                    <ComboBox ItemsSource="{Binding StoreFilters}" SelectedItem="{Binding StoreFilter}" Width="112" Margin="0,0,6,4" AutomationProperties.Name="Store filter" />
-                    <ComboBox ItemsSource="{Binding EngineFilters}" SelectedItem="{Binding EngineFilter}" Width="128" Margin="0,0,6,4" AutomationProperties.Name="Engine filter" />
-                    <ToggleButton Content="Waiting" IsChecked="{Binding OnlyPending}" Margin="0,0,6,4" ToolTip="Only games with changes waiting" />
-                    <ToggleButton Content="Mine" IsChecked="{Binding OnlyCustom}" Margin="0,0,0,4" ToolTip="Only games where you made your own choices" />
-                </WrapPanel>
+                <StackPanel Margin="0,0,0,6">
+                    <ToggleButton x:Name="FiltersToggle" Content="{Binding FiltersLabel}" HorizontalAlignment="Stretch" />
+                    <StackPanel Margin="0,6,0,0" Visibility="{Binding IsChecked, ElementName=FiltersToggle, Converter={StaticResource BoolToVis}}">
+                        <ComboBox ItemsSource="{Binding StoreFilters}" SelectedItem="{Binding StoreFilter}" Margin="0,0,0,4" AutomationProperties.Name="Store filter" />
+                        <ComboBox ItemsSource="{Binding EngineFilters}" SelectedItem="{Binding EngineFilter}" Margin="0,0,0,4" AutomationProperties.Name="Engine filter" />
+                        <UniformGrid Rows="1">
+                            <ToggleButton Content="Waiting" IsChecked="{Binding OnlyPending}" HorizontalAlignment="Stretch" Margin="0,0,2,0" ToolTip="Only games with changes waiting" />
+                            <ToggleButton Content="Mine" IsChecked="{Binding OnlyCustom}" HorizontalAlignment="Stretch" Margin="2,0,0,0" ToolTip="Only games where you made your own choices" />
+                        </UniformGrid>
+                    </StackPanel>
+                </StackPanel>
                 <ListBox Grid.Row="1" x:Name="GameList" ItemsSource="{Binding Games}" SelectedItem="{Binding Selected, Mode=TwoWay}" Background="Transparent" BorderThickness="0"
                          HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          ItemContainerStyle="{StaticResource GameRowItem}" ItemTemplate="{StaticResource GameRowTemplate}"
@@ -189,71 +197,66 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,10,0">
 
-                        <!-- hero: art, name, links and live actions -->
-                        <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
-                            <StackPanel>
-                                <Border MinHeight="110" MaxHeight="260" Background="{Binding Tile}">
-                                    <Grid>
-                                        <TextBlock Text="{Binding Initials}" Foreground="#38FFFFFF" FontSize="64" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,24,0"
-                                                   Visibility="{Binding ShowInitials, Converter={StaticResource BoolToVis}}" />
-                                        <Image Source="{Binding Art}" RenderOptions.BitmapScalingMode="HighQuality"
-                                               Visibility="{Binding HasArt, Converter={StaticResource BoolToVis}}">
-                                            <Image.Style>
-                                                <Style TargetType="Image">
-                                                    <Setter Property="Stretch" Value="Uniform" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsIcon}" Value="True">
-                                                            <Setter Property="Stretch" Value="Uniform" />
-                                                            <Setter Property="StretchDirection" Value="DownOnly" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Image.Style>
-                                        </Image>
-                                        <c:AnswerBadge DataContext="{Binding Verdict}" Margin="14" HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                                                       Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}" />
-                                    </Grid>
+                        <!-- banner: the art, with only the name on it -->
+                        <Border Height="180" CornerRadius="8" Background="{Binding Tile}" c:RoundClip.Radius="8">
+                            <Grid>
+                                <TextBlock Text="{Binding Initials}" Foreground="#38FFFFFF" FontSize="64" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,24,0"
+                                           Visibility="{Binding HasBanner, Converter={StaticResource InvertBoolToVis}}" />
+                                <Image Source="{Binding Banner}" Stretch="{Binding BannerStretch}" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding HasBanner, Converter={StaticResource BoolToVis}}" />
+                                <Border VerticalAlignment="Bottom" Padding="16,18,16,8">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0" />
+                                            <GradientStop Color="#B3000000" Offset="0.5" />
+                                            <GradientStop Color="#D9000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" Foreground="White" FontFamily="{StaticResource Display}" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding EngineText}" Foreground="#E6FFFFFF" />
+                                            <TextBlock Text="  ⚠" Foreground="#FFFCE100" ToolTip="{Binding WarningText}" Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </StackPanel>
                                 </Border>
-                                <StackPanel Margin="16,12,16,14">
-                                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource Display}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                        <TextBlock Text="{Binding EngineText}" Style="{StaticResource Secondary}" />
-                                        <TextBlock Text="  ⚠" Foreground="{DynamicResource SystemFillColorCautionBrush}" ToolTip="{Binding WarningText}"
-                                                   Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}" />
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="-6,2,0,0">
-                                        <ItemsControl ItemsSource="{Binding Links}">
-                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate><Button Style="{StaticResource Link}" Tag="{Binding Url}" ToolTip="{Binding Url}" Click="Link_Click" Content="{Binding Label}" /></DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                        <Button Style="{StaticResource Link}" Content="Open settings folder" Click="OpenFolder_Click" Visibility="{Binding CanOpenFolder, Converter={StaticResource BoolToVis}}" />
-                                        <Button Style="{StaticResource Link}" Content="Open in Game Spec Check" Click="SpecCheck_Click" Visibility="{Binding HasSpecCheck, Converter={StaticResource BoolToVis}}" />
-                                    </StackPanel>
-                                    <WrapPanel Margin="0,10,0,0">
-                                        <Button Content="{Binding Live.RowBoostText}" Click="BoostRow_Click" Margin="0,0,6,6" IsEnabled="{Binding CanBoost}" ToolTip="{Binding BoostTip}" />
-                                        <Button Content="{Binding Live.UseGpuText}" Click="UseGpu_Click" Margin="0,0,6,6" Visibility="{Binding CanFixGpu, Converter={StaticResource BoolToVis}}"
-                                                ToolTip="Tell Windows to run this game on your dedicated graphics card. Takes effect the next time the game starts." />
-                                        <Button Content="Cover and icon…" Click="ChangeArt_Click" Style="{StaticResource GhostButton}" Margin="0,0,6,6" ToolTip="{Binding ArtSource, StringFormat=Cover from {0}}">
-                                            <Button.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem Header="Choose cover…" Click="ArtChoose_Click" />
-                                                    <MenuItem Header="Reset cover and fetch again" Click="ArtRefetch_Click" />
-                                                    <Separator />
-                                                    <MenuItem Header="Choose small icon…" Click="IconChoose_Click" />
-                                                    <MenuItem Header="Reset small icon" Click="IconReset_Click" />
-                                                </ContextMenu>
-                                            </Button.ContextMenu>
-                                        </Button>
-                                    </WrapPanel>
-                                    <TextBlock Text="{Binding GpuText}" Style="{StaticResource Secondary}" Visibility="{Binding ShowGpuText, Converter={StaticResource BoolToVis}}" />
-                                </StackPanel>
-                            </StackPanel>
+                            </Grid>
                         </Border>
 
-                        <!-- can this PC run it: by how much, part by part -->
+                        <!-- can this PC run it: the answer, then by how much -->
+                        <c:AnswerBadge DataContext="{Binding Verdict}" Margin="0,8,0,0" Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}" />
                         <c:GaugePanel DataContext="{Binding Verdict}" Margin="0,8,0,0" />
+
+                        <!-- live actions and links -->
+                        <StackPanel Margin="0,10,0,0">
+                            <WrapPanel>
+                                <Button Content="{Binding Live.RowBoostText}" Click="BoostRow_Click" Margin="0,0,6,6" IsEnabled="{Binding CanBoost}" ToolTip="{Binding BoostTip}" />
+                                <Button Content="{Binding Live.UseGpuText}" Click="UseGpu_Click" Margin="0,0,6,6" Visibility="{Binding CanFixGpu, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="Tell Windows to run this game on your dedicated graphics card. Takes effect the next time the game starts." />
+                                <Button Content="Cover and icon…" Click="ChangeArt_Click" Style="{StaticResource GhostButton}" Margin="0,0,6,6" ToolTip="{Binding ArtSource, StringFormat=Cover from {0}}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Choose cover…" Click="ArtChoose_Click" />
+                                            <MenuItem Header="Reset cover and fetch again" Click="ArtRefetch_Click" />
+                                            <Separator />
+                                            <MenuItem Header="Choose small icon…" Click="IconChoose_Click" />
+                                            <MenuItem Header="Reset small icon" Click="IconReset_Click" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </WrapPanel>
+                            <WrapPanel Margin="-6,0,0,0">
+                                <ItemsControl ItemsSource="{Binding Links}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><Button Style="{StaticResource Link}" Tag="{Binding Url}" ToolTip="{Binding Url}" Click="Link_Click" Content="{Binding Label}" /></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Style="{StaticResource Link}" Content="Open settings folder" Click="OpenFolder_Click" Visibility="{Binding CanOpenFolder, Converter={StaticResource BoolToVis}}" />
+                                <Button Style="{StaticResource Link}" Content="Open in Game Spec Check" Click="SpecCheck_Click" Visibility="{Binding HasSpecCheck, Converter={StaticResource BoolToVis}}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding GpuText}" Style="{StaticResource Secondary}" Margin="0,2,0,0" Visibility="{Binding ShowGpuText, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
 
                         <!-- running: why Apply is blocked -->
                         <Border Margin="0,8,0,0" CornerRadius="4" Padding="12,9" BorderThickness="1" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"

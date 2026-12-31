@@ -30,16 +30,26 @@ public sealed record Answer(AnswerTone Tone, string Headline, string Line)
 
         if (min is null)
             return new(AnswerTone.Great, "Runs great", "Only recommended specs are published, and this PC meets them." + Missing(basis));
+        if (rec is null && FarAbove(min))
+            return Runs("No recommended specs are published." + Missing(basis));
         if (rec is null)
             return new(AnswerTone.Minimum, "Yes, at minimum", "Only minimum specs are published, and this PC meets them." + Missing(basis));
         if (rec.Verdict == LevelVerdict.Pass)
             return new(AnswerTone.Great, "Runs great", "Every part that was checked meets the recommended specs." + Missing(basis));
 
         var (held, many) = Parts(rec, RowStatus.Fail, RowStatus.Close);
+        if (held.Length == 0 && FarAbove(min))
+            return Runs("The recommended specs could not be checked." + Missing(basis));
         return new(AnswerTone.Minimum, "Yes, at minimum", held.Length > 0
             ? $"Your {held} {(many ? "hold" : "holds")} it back from recommended."
             : report.Summary.Detail);
     }
+
+    static Answer Runs(string why) => new(AnswerTone.Great, "Yes, it runs", "Well above the minimum. " + why);
+
+    /// <summary>Graphics at least half again as fast as the minimum, and the processor too when one is listed.</summary>
+    static bool FarAbove(LevelResult min) =>
+        min.Core.Any(r => r.Key == "gpu" && r.Ratio >= 1.5) && !min.Core.Any(r => r.Key == "cpu" && r.Ratio < 1.5);
 
     static string Missing(LevelResult level) => level.Missing.Count == 0 ? ""
         : $" The listing does not name a {Join(level.Missing.Select(l => l.ToLowerInvariant()).ToList())}.";

@@ -2,6 +2,10 @@
 
 Date: 2026-12-31. Status: approved; stage 1 built.
 
+Changed after the author tried it (same day): the answer is a full-width strip under the art, not a box on it; a fifth
+answer, "Yes, it runs", covers a game at least 1.5x over the minimum whose recommended specs can't be checked or are
+missing; the Games page has a one-row toolbar, folded filters and a narrower list.
+
 ## Why
 
 "Can this PC run it?" should be answered inside OptiGame+, for games you own and games you are thinking about, and the

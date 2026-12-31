@@ -25,29 +25,35 @@
             </ListBox>
 
             <StackPanel Margin="0,16,0,0" Visibility="{Binding Verdict.IsShown, Converter={StaticResource BoolToVis}}">
-                <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True" Margin="0,0,0,8">
-                    <StackPanel>
-                        <Grid Background="{DynamicResource ControlFillColorSecondaryBrush}">
-                            <Grid.Style>
-                                <Style TargetType="Grid">
-                                    <Setter Property="Height" Value="260" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasNoArt}" Value="True"><Setter Property="Height" Value="140" /></DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Grid.Style>
-                            <TextBlock Text="&#xE7FC;" Style="{StaticResource IconText}" FontSize="72" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                       HorizontalAlignment="Center" Visibility="{Binding HasNoArt, Converter={StaticResource BoolToVis}}" />
-                            <Image Source="{Binding Art}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
-                            <c:AnswerBadge DataContext="{Binding Verdict}" Margin="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
-                        </Grid>
-                        <StackPanel Margin="16,12,16,12">
-                            <TextBlock Text="{Binding Name}" FontFamily="{StaticResource Display}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <Button Style="{StaticResource Link}" Content="Store or wiki page" ToolTip="{Binding StoreUrl}" Click="Store_Click" HorizontalAlignment="Left" Margin="-6,2,0,0"
-                                    Visibility="{Binding HasStoreUrl, Converter={StaticResource BoolToVis}}" />
-                        </StackPanel>
-                    </StackPanel>
+                <!-- banner: the art, with only the name on it -->
+                <Border CornerRadius="8" Background="{DynamicResource ControlFillColorSecondaryBrush}" c:RoundClip.Radius="8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Height" Value="220" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoArt}" Value="True"><Setter Property="Height" Value="130" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <TextBlock Text="&#xE7FC;" Style="{StaticResource IconText}" FontSize="64" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoArt, Converter={StaticResource BoolToVis}}" />
+                        <Image Source="{Binding Art}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Border VerticalAlignment="Bottom" Padding="16,18,16,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#00000000" Offset="0" />
+                                    <GradientStop Color="#B3000000" Offset="0.5" />
+                                    <GradientStop Color="#D9000000" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="{Binding Name}" Foreground="White" FontFamily="{StaticResource Display}" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                    </Grid>
                 </Border>
+                <c:AnswerBadge DataContext="{Binding Verdict}" Margin="0,8,0,0" />
+                <Button Style="{StaticResource Link}" Content="Store or wiki page" ToolTip="{Binding StoreUrl}" Click="Store_Click" HorizontalAlignment="Left" Margin="-6,6,0,6"
+                        Visibility="{Binding HasStoreUrl, Converter={StaticResource BoolToVis}}" />
                 <c:GaugePanel DataContext="{Binding Verdict}" />
             </StackPanel>
         </StackPanel>

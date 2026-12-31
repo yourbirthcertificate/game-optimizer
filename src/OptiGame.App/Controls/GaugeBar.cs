@@ -24,13 +24,13 @@ public sealed class GaugeBar : FrameworkElement
     public Brush? Fill { get => (Brush?)GetValue(FillProperty); set => SetValue(FillProperty, value); }
     public Brush? Mark { get => (Brush?)GetValue(MarkProperty); set => SetValue(MarkProperty, value); }
 
-    protected override Size MeasureOverride(Size available) => new(0, 22);
+    protected override Size MeasureOverride(Size available) => new(0, 26);
 
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
         if (w <= 0) return;
-        double bar = 14, top = (h - bar) / 2;
+        double bar = 18, top = (h - bar) / 2;
         // A transparent backing so the whole row answers the tooltip.
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
         // The track is the line colour, faint, so it shows on both themes.
