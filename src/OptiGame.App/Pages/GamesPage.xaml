@@ -118,6 +118,7 @@
                             <MenuItem Header="Select every game shown" Click="SelectShown_Click" />
                             <MenuItem Header="Clear selection" Click="ClearSelection_Click" />
                             <Separator />
+                            <MenuItem Header="Find other games…" Click="FindOther_Click" />
                             <MenuItem Header="Manage added folders…" Click="ManageFolders_Click" />
                         </ContextMenu>
                     </Button.ContextMenu>

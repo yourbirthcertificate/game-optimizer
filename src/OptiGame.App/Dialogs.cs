@@ -346,6 +346,34 @@ public sealed class FoldersWindow : Dialog
     }
 }
 
+// ---------------------------------------------------------------------- games found outside the launchers
+
+public sealed class FoundGamesWindow : Dialog
+{
+    readonly List<(CheckBox Box, Suggestion Game)> _rows = new();
+
+    public IReadOnlyList<Suggestion> Chosen => _rows.Where(r => r.Box.IsChecked == true).Select(r => r.Game).ToList();
+
+    public FoundGamesWindow(IReadOnlyList<Suggestion> found, Window owner) : base("Other games on this PC", 760, 520, owner)
+    {
+        var list = new StackPanel();
+        foreach (var s in found)
+        {
+            var box = new CheckBox
+            {
+                Content = Ui.Stack(Ui.Text(s.Name, bold: true), Ui.Text(Core.PathDisplay.Short(s.Folder), 12, brush: "Muted"), Ui.Text(s.Evidence, 12, brush: "Muted")),
+                Margin = new Thickness(0, 0, 0, 10),
+            };
+            System.Windows.Automation.AutomationProperties.SetName(box, s.Name);
+            _rows.Add((box, s));
+            list.Children.Add(box);
+        }
+        Content = Ui.Frame(Ui.Stack(Ui.Text("These are guesses from the files in each folder. Tick only real games: OptiGame+ treats them like any other game, " +
+                "including boosting while they run.", 12, brush: "Muted"), list),
+            Ui.Footer(Ui.Button("Add ticked", (_, _) => DialogResult = true, primary: true), Ui.Button("Cancel", (_, _) => DialogResult = false)));
+    }
+}
+
 // ---------------------------------------------------------------------- import
 
 public sealed class ImportWindow : Dialog
