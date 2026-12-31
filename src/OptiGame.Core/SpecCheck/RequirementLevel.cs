@@ -63,6 +63,30 @@ public sealed partial class RequirementLevel
         return fields.Count == 0 && raw.Length == 0 ? null : From(fields, raw);
     }
 
+    /// <summary>The Windows block of a PCGamingWiki page. Both levels are null when it has none.</summary>
+    public static (RequirementLevel? Minimum, RequirementLevel? Recommended) FromPcgw(string wikitext)
+    {
+        foreach (var p in RequirementSource.PcgwWindowsBlocks(wikitext))
+        {
+            RequirementLevel? Level(string prefix)
+            {
+                string Alts(string name) => string.Join(" / ",
+                    new[] { "", "2", "3" }.Select(n => p.GetValueOrDefault(prefix + name + n) ?? "").Where(v => v.Length > 0));
+                var f = new Dictionary<string, string>();
+                if (p.GetValueOrDefault(prefix + "OS") is { Length: > 0 } os)
+                    f["os"] = os.Contains("win", StringComparison.OrdinalIgnoreCase) ? os : "Windows " + os;
+                foreach (var (name, key) in new[] { ("CPU", "cpu"), ("RAM", "ram"), ("HD", "storage"), ("GPU", "gpu"), ("DX", "directx") })
+                    if (Alts(name) is { Length: > 0 } v) f[key] = v;
+                if (p.GetValueOrDefault(prefix + "VRAM") is { Length: > 0 } vram) f["vram"] = vram;
+                return f.Count == 0 ? null : From(f, "");
+            }
+
+            RequirementLevel? min = Level("min"), rec = Level("rec");
+            if (min is not null || rec is not null) return (min, rec);
+        }
+        return (null, null);
+    }
+
     /// <summary>Fields (os, cpu, ram, gpu, vram, directx, storage) into numbers.</summary>
     public static RequirementLevel From(IReadOnlyDictionary<string, string> f, string raw)
     {

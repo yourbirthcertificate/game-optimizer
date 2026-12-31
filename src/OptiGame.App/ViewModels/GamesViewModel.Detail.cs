@@ -53,6 +53,7 @@ public sealed partial class GameRow
         {
             if (!Set(ref _art, value)) return;
             Raise(nameof(HasArt));
+            RaiseBanner();
             Raise(nameof(ShowInitials));
             RefreshSmallIcon();
         }
@@ -132,6 +133,7 @@ public sealed partial class GameRow
         IsIcon = isIcon;
         Art = image;
         ArtSource = source;
+        RaiseBanner();
         Raise(nameof(IsIcon));
         Raise(nameof(SmallIconStretch));
     }
@@ -292,7 +294,7 @@ public sealed partial class MainViewModel
 {
     GameRow? _selected;
     /// <summary>The game shown in the detail panel.</summary>
-    public GameRow? Selected { get => _selected; set { var old = _selected; if (Set(ref _selected, value)) { old?.CancelLocations(); Raise(nameof(HasSelected)); Raise(nameof(NoSelected)); } } }
+    public GameRow? Selected { get => _selected; set { var old = _selected; if (Set(ref _selected, value)) { old?.CancelLocations(); Raise(nameof(HasSelected)); Raise(nameof(NoSelected)); _ = value?.CheckSpecsAsync(); _ = value?.LoadHeroAsync(); } } }
     public bool HasSelected => _selected is not null;
     public bool NoSelected => _selected is null;
 

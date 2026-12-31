@@ -590,9 +590,8 @@ public static partial class Cli
         var s = Load(quietNotes: true);
         var game = s.Find(name);
         if (game is null) return Fail($"No single game matches '{name}'.");
-        if (s.AppIdFor(game) is not { } appId) return Fail($"{game.Name} has no Steam app id. Link one with 'game set'.");
-        var report = await OptiGame.Core.SpecCheck.SpecReport.ForSteamAppAsync(appId, OptiGame.Core.SpecCheck.LocalSpecs.From(s.Hw), installed: true);
-        if (report is null) return Fail("Steam's requirements could not be read and nothing is cached.");
+        var result = await OptiGame.Core.SpecCheck.GameCheck.ForGameAsync(s.AppIdFor(game), game.Name, OptiGame.Core.SpecCheck.LocalSpecs.From(s.Hw), installed: true);
+        if (result.Report is not { } report) return Fail(result.Problem);
         Console.WriteLine($"{game.Name}: {report.Summary.Headline}");
         Console.WriteLine(report.Summary.Detail);
         foreach (var issue in report.Summary.Issues) Console.WriteLine("  " + issue);

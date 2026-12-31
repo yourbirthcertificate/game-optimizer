@@ -12,7 +12,7 @@ namespace OptiGame.App;
 /// <summary>
 /// Command line: <c>--tray</c> start hidden in the tray (used by "Start with Windows"); <c>--no-auto</c> start with
 /// auto-boost off; <c>--data-dir &lt;folder&gt;</c> keep every setting, backup and cache in another folder (testing);
-/// <c>--page dashboard|apps|games|settings</c> open on that page; <c>--elevated</c> used by "Restart as administrator".
+/// <c>--page dashboard|apps|games|run|settings</c> open on that page; <c>--elevated</c> used by "Restart as administrator".
 /// </summary>
 public partial class App : Application
 {
@@ -58,7 +58,7 @@ public partial class App : Application
 
         int pg = Array.IndexOf(args, "--page");
         if (pg >= 0 && pg + 1 < args.Length)
-            win.Nav.SelectedIndex = Array.FindIndex(new[] { "dashboard", "apps", "games", "settings" }, n => n.Equals(args[pg + 1], StringComparison.OrdinalIgnoreCase)) is var i and >= 0 ? i : 0;
+            win.Nav.SelectedIndex = Array.FindIndex(new[] { "dashboard", "apps", "games", "run", "settings" }, n => n.Equals(args[pg + 1], StringComparison.OrdinalIgnoreCase)) is var i and >= 0 ? i : 0;
 
         // Windows asks apps to close for an installer's Restart Manager, a sign-out or a shutdown: put everything back and go.
         SessionEnding += (_, _) => win.ExitApp();

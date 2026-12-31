@@ -5,11 +5,13 @@ namespace OptiGame.Core.SpecCheck;
 /// <summary>The answer for one game: the words, and the rows behind them per published level.</summary>
 public sealed record SpecReport(SpecSummary Summary, LevelResult? Minimum, LevelResult? Recommended)
 {
-    public static SpecReport From(LocalSpecs pc, string? minimumHtml, string? recommendedHtml, bool installed)
+    public static SpecReport From(LocalSpecs pc, string? minimumHtml, string? recommendedHtml, bool installed) =>
+        FromLevels(pc, RequirementLevel.FromSteam(minimumHtml), RequirementLevel.FromSteam(recommendedHtml), installed);
+
+    public static SpecReport FromLevels(LocalSpecs pc, RequirementLevel? minimum, RequirementLevel? recommended, bool installed)
     {
-        LevelResult? Check(string? html) =>
-            RequirementLevel.FromSteam(html) is { } level ? SpecVerdict.Compare(pc, level, installed) : null;
-        LevelResult? min = Check(minimumHtml), rec = Check(recommendedHtml);
+        LevelResult? Check(RequirementLevel? level) => level is null ? null : SpecVerdict.Compare(pc, level, installed);
+        LevelResult? min = Check(minimum), rec = Check(recommended);
         return new(SpecVerdict.Summarize(min, rec), min, rec);
     }
 

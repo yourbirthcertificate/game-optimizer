@@ -30,7 +30,7 @@ public partial class MainWindow : Window
         Left = wa.Left + (wa.Width - Width) / 2; Top = wa.Top + (wa.Height - Height) / 2;
 
         _games = new GamesPage(new MainViewModel(vm));
-        _pages = new UserControl[] { new DashboardPage(vm), new AppsPage(vm), _games, new SettingsPage(vm, _games, ExitApp) };
+        _pages = new UserControl[] { new DashboardPage(vm), new AppsPage(vm), _games, new RunPage(_games.Vm), new SettingsPage(vm, _games, ExitApp) };
         foreach (var p in _pages) { p.Visibility = Visibility.Collapsed; Pages.Children.Add(p); }
         _pages[0].Visibility = Visibility.Visible;
 

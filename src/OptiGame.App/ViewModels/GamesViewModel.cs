@@ -445,13 +445,22 @@ public sealed partial class MainViewModel : Observable
     // ------------------------------------------------------------------ filters and selection
     public string Search { get => _search; set { if (Set(ref _search, value)) FilterChanged?.Invoke(); } }
     public List<string> StoreFilters { get; } = new() { "All stores", "Steam", "Epic", "GOG", "Added by you" };
-    public string StoreFilter { get => _storeFilter; set { if (Set(ref _storeFilter, value)) FilterChanged?.Invoke(); } }
+    public string StoreFilter { get => _storeFilter; set { if (Set(ref _storeFilter, value)) { Raise(nameof(FiltersLabel)); FilterChanged?.Invoke(); } } }
     public List<string> EngineFilters { get; } = new() { "All engines" };
-    public string EngineFilter { get => _engineFilter; set { if (Set(ref _engineFilter, value)) FilterChanged?.Invoke(); } }
+    public string EngineFilter { get => _engineFilter; set { if (Set(ref _engineFilter, value)) { Raise(nameof(FiltersLabel)); FilterChanged?.Invoke(); } } }
     public List<string> StatusFilters { get; } = new() { "Games it can change", "All games", "Changes waiting", "Already set", "Skipped", "Running" };
     public string StatusFilter { get => _statusFilter; set { if (Set(ref _statusFilter, value)) FilterChanged?.Invoke(); } }
-    public bool OnlyCustom { get => _onlyCustom; set { if (Set(ref _onlyCustom, value)) FilterChanged?.Invoke(); } }
-    public bool OnlyPending { get => _onlyPending; set { if (Set(ref _onlyPending, value)) FilterChanged?.Invoke(); } }
+    public bool OnlyCustom { get => _onlyCustom; set { if (Set(ref _onlyCustom, value)) { Raise(nameof(FiltersLabel)); FilterChanged?.Invoke(); } } }
+    public bool OnlyPending { get => _onlyPending; set { if (Set(ref _onlyPending, value)) { Raise(nameof(FiltersLabel)); FilterChanged?.Invoke(); } } }
+
+    public string FiltersLabel
+    {
+        get
+        {
+            int on = (_storeFilter != "All stores" ? 1 : 0) + (_engineFilter != "All engines" ? 1 : 0) + (_onlyPending ? 1 : 0) + (_onlyCustom ? 1 : 0);
+            return on == 0 ? "Filters" : $"Filters ({on} on)";
+        }
+    }
 
     public bool Matches(GameRow r)
     {
