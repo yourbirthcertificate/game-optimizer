@@ -16,7 +16,7 @@ public sealed record RuleProblem(RuleProblemSeverity Severity, string Where, str
 /// <summary>Checks a rule before it is used. Errors stop the rule from loading; warnings do not.</summary>
 public static partial class RuleValidator
 {
-    public static readonly string[] Formats = { "gvas", "ini", "json", "kv", "registry" };
+    public static readonly string[] Formats = { "gvas", "ini", "json", "kv", "registry", "xml", "line" };
 
     public static List<RuleProblem> Validate(GameRule r, string? rawJson = null)
     {
@@ -53,6 +53,7 @@ public static partial class RuleValidator
             {
                 var kat = $"{at}.set[\"{key}\"]";
                 if (fmt == "ini" && key.LastIndexOf('/') <= 0) p.Add(RuleProblem.Error(kat, "ini keys need the form Section/Key"));
+                if (fmt == "xml" && key.Split('/') is not { Length: 2 }) p.Add(RuleProblem.Error(kat, "xml keys need the form Root/Name"));
                 CheckValue(p, kat, val, fmt);
             }
             if (f.Categories is not null)

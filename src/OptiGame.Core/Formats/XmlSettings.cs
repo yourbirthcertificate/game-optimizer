@@ -5,7 +5,7 @@ using System.Xml.Linq;
 
 namespace OptiGame.Core.Formats;
 
-internal sealed class XmlSettingsHandler : IFormatHandler
+internal sealed partial class XmlSettingsHandler : IFormatHandler
 {
     public ISettingsDocument Read(byte[] bytes) => new XmlSettings(bytes);
 }

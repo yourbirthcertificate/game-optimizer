@@ -1,0 +1,30 @@
+{
+  "id": "binding-of-isaac-rebirth",
+  "name": "The Binding of Isaac: Rebirth",
+  "match": {
+    "steamAppIds": [
+      "250900"
+    ]
+  },
+  "notes": "VSync and fullscreen, for Repentance and Repentance+.",
+  "source": "Setting names and formats read from the game's own settings file on the author's PC; not yet checked by changing them in the game.",
+  "replaceEngineHandler": true,
+  "files": [
+    {
+      "format": "ini",
+      "path": "%DOCUMENTS%/My Games/Binding of Isaac Repentance/options.ini",
+      "set": {
+        "Options/VSync": "$vsync",
+        "Options/Fullscreen": "$fullscreen"
+      }
+    },
+    {
+      "format": "ini",
+      "path": "%DOCUMENTS%/My Games/Binding of Isaac Repentance+/options.ini",
+      "set": {
+        "Options/VSync": "$vsync",
+        "Options/Fullscreen": "$fullscreen"
+      }
+    }
+  ]
+}

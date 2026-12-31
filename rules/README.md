@@ -33,7 +33,7 @@ The JSON schema is [`rule.schema.json`](rule.schema.json).
   "verified": "2026-11-15",
   "files": [
     {
-      "format": "gvas",                   // gvas (Unreal .sav), ini, json, kv (Valve text) or registry
+      "format": "gvas",                   // gvas (Unreal .sav), ini, json, kv (Valve text), xml, line or registry
       "path": "%LOCALAPPDATA%/VOIDBREAKER/Saved/SaveGames/Settings.sav",
       "steamCloud": true,                 // adds a warning in the preview
       "set": {
@@ -52,7 +52,9 @@ The JSON schema is [`rule.schema.json`](rule.schema.json).
 ## Paths
 
 Use forward slashes. You can use `%ENVIRONMENT%` variables, `%DOCUMENTS%`, `%SAVEDGAMES%` and
-`{install}` (the game's install folder). For `registry`, the path is `HKCU/Software/...`;
+`{install}` (the game's install folder). `{steamid}` (the account's 17-digit id) and
+`{steamuserdata}` (its folder under Steam's `userdata`) work when exactly one Steam account has signed
+in on the PC. For `registry`, the path is `HKCU/Software/...`;
 only the current user's registry can be changed.
 
 ## Keys
@@ -63,6 +65,9 @@ only the current user's registry can be changed.
 - `ini`: `Section/Key`. The split is at the last `/`, so `/Script/Engine.GameUserSettings/bUseVSync` works.
 - `json`: a dotted path, such as `graphics.shadows`.
 - `kv`: the key name, such as `setting.mat_vsync`. It must appear once in the file.
+- `xml`: `Root/Name`, a direct child of the root element that holds one plain value.
+- `line`: the name in `name = value;` or `name: value,`. It must appear once in the whole file, with
+  `true`, `false` or a number after it.
 - `registry`: the value name. DWORD, QWORD and string values can be set. Unity names end in
   `_h` plus a hash; copy them from `optigame-cli rule snapshot`.
 

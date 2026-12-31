@@ -1,0 +1,22 @@
+{
+  "id": "project-pitt",
+  "name": "Project P.I.T.T.",
+  "match": {
+    "steamAppIds": [
+      "4026250"
+    ]
+  },
+  "notes": "VSync and the frame cap. The quality preset and window size are left as they are.",
+  "source": "Setting names and formats read from the game's own settings file on the author's PC; not yet checked by changing them in the game.",
+  "replaceEngineHandler": true,
+  "files": [
+    {
+      "format": "ini",
+      "path": "%APPDATA%/Godot/app_userdata/Project P.I.T.T/graphics_settings.cfg",
+      "set": {
+        "graphics/vsync": "$vsync",
+        "graphics/fps_limit": "$fpsCap"
+      }
+    }
+  ]
+}

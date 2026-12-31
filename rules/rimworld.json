@@ -1,0 +1,23 @@
+{
+  "id": "rimworld",
+  "name": "RimWorld",
+  "match": {
+    "steamAppIds": [
+      "294100"
+    ]
+  },
+  "notes": "Resolution and fullscreen.",
+  "source": "Setting names and formats read from the game's own settings file on the author's PC; not yet checked by changing them in the game.",
+  "replaceEngineHandler": true,
+  "files": [
+    {
+      "format": "xml",
+      "path": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Config/Prefs.xml",
+      "set": {
+        "PrefsData/screenWidth": "$width",
+        "PrefsData/screenHeight": "$height",
+        "PrefsData/fullscreen": "$fullscreen"
+      }
+    }
+  ]
+}

@@ -34,8 +34,8 @@
         "type": "object",
         "required": ["format", "path", "set"],
         "properties": {
-          "format": { "enum": ["gvas", "ini", "json", "kv", "registry"] },
-          "path": { "type": "string", "description": "File path with %ENVVARS%, %DOCUMENTS%, %SAVEDGAMES% or {install}; for registry, HKCU/Software/..." },
+          "format": { "enum": ["gvas", "ini", "json", "kv", "registry", "xml", "line"] },
+          "path": { "type": "string", "description": "File path with %ENVVARS%, %DOCUMENTS%, %SAVEDGAMES%, {install}, {steamid} or {steamuserdata}; for registry, HKCU/Software/..." },
           "steamCloud": { "type": "boolean" },
           "set": {
             "type": "object",

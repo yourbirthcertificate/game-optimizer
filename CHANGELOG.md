@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org). The number lives in o
 
 ## Unreleased
 
+- Eight more games can be changed: ANTONBLAST, The Binding of Isaac: Rebirth, Deadlock, Dungeons & Degenerate
+  Gamblers, Lethal League, Project P.I.T.T., RimWorld and Tiny Glade. Only settings whose meaning is clear from
+  the file (VSync, resolution, fullscreen, frame cap); not yet checked inside the games.
+- Rule files can now edit XML and one-setting-per-line files.
 - "Can I run it?" is built in. Every game's page shows the answer over its art, with a gauge for graphics, processor and
   memory: this PC against the minimum and recommended specs. It replaces the "Can this PC run it?" button.
 - The Games page is laid out again: the art with the game's name on it, the answer as a full-width strip, gauges side

@@ -101,6 +101,9 @@ internal sealed class KnownConfigSource : IConfigSource
                 var save = FormatHandlers.Gvas.Read(bytes).Content;
                 return keys.Any(key => save.Properties.Where(property => property.Name == key).ToArray()
                     is [var property] && property.Get() is not null);
+            case "xml" or LineSettingsHandler.Format:
+                var document = FormatHandlers.Find(format)!.Read(bytes);
+                return keys.Any(key => document.GetRaw(format + "|" + key.Replace('/', '|')) is not null);
             default:
                 return false;
         }

@@ -295,7 +295,11 @@ not exist on this PC.
 | Cyberpunk 2077 (REDengine 4) | `UserSettings.json` | The game's own options per quality step; only values and list positions change |
 | Elden Ring | Its graphics XML | Resolution |
 | Helldivers 2, Project Zomboid, Counter-Strike 2 | Each game's settings file | VSync |
-| Others | A rule file for that game | Whatever the rule lists (ini, json, Valve text, Unreal `.sav`, registry) |
+| Deadlock | Steam's `video.txt` | VSync, resolution, display mode |
+| RimWorld, Lethal League | Each game's settings file | Resolution and fullscreen; Lethal League also VSync |
+| Tiny Glade, Project P.I.T.T. | Each game's settings file | VSync and frame cap; Tiny Glade also fullscreen |
+| ANTONBLAST, The Binding of Isaac: Rebirth, Dungeons & Degenerate Gamblers | Each game's settings file | Fullscreen; the first two also VSync |
+| Others | A rule file for that game | Whatever the rule lists (ini, json, xml, Valve text, one-setting-per-line, Unreal `.sav`, registry) |
 
 Texture quality is capped by graphics memory. Unreal `.sav` files are only edited when writing
 the parsed file back reproduces the original byte for byte.
@@ -372,8 +376,9 @@ pwsh installer/build.ps1        # app, command line tool and the setup program (
   be read.
 - Some handlers cover very little: Elden Ring only gets its resolution; Helldivers 2, Project Zomboid and
   Counter-Strike 2 only VSync.
-- Other engines without a handler need a rule. The only verified built-in rule so far is VOID/BREAKER; see
-  [CONTRIBUTING.md](CONTRIBUTING.md).
+- Other engines without a handler need a rule; see [CONTRIBUTING.md](CONTRIBUTING.md). Of the built-in
+  rules only VOID/BREAKER has been checked inside the game. The other eight use setting names read from
+  the game's own file, and none of them sets quality levels.
 - The card scores and headroom bands are rough. Requirement lists say nothing about frame rate,
   so a recommendation is a starting point, not a prediction.
 - PCGamingWiki sometimes refuses requests. A game it cannot be asked about uses Steam's list

@@ -166,6 +166,20 @@ public sealed class ConfigDiscoveryTests : IDisposable
             item => item.Confidence == ConfigConfidence.Confirmed).Path);
     }
 
+    [Theory]
+    [InlineData("xml", "prefs.xml", "<Prefs><fullscreen>True</fullscreen></Prefs>", "Prefs/fullscreen")]
+    [InlineData("line", "settings.ron", "(\n    vsync_enable: true,\n)\n", "vsync_enable")]
+    public void Confirms_a_rule_file_in_the_xml_and_line_formats(string format, string name, string content, string key)
+    {
+        var path = Write(Path.Combine(_install, name), content);
+        var file = new RuleFile { Format = format, Path = "{install}/" + name };
+        file.Set.Add(key, System.Text.Json.JsonSerializer.SerializeToElement(false));
+
+        var found = Finder().Find(Game("Test title"), new(Rule(file)));
+
+        Assert.Contains(found.Candidates, item => item.Path == path && item.Confidence == ConfigConfidence.Confirmed);
+    }
+
     [Fact]
     public void Finds_bundled_config_by_exact_steam_id_without_promoting_an_unrecognized_file()
     {

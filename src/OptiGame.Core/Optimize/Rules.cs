@@ -72,7 +72,7 @@ public sealed class RuleFile
 /// <summary>A rule value the user's preferences say to leave alone (e.g. "$fpsCap" when the cap is "keep").</summary>
 public sealed record Keep(string Why);
 
-public static class RuleSet
+public static partial class RuleSet
 {
     internal static readonly JsonSerializerOptions Opts = new()
     {
@@ -130,7 +130,7 @@ public static class RuleSet
         var p = path.Replace("{install}", g.InstallDir, StringComparison.OrdinalIgnoreCase)
             .Replace("%DOCUMENTS%", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), StringComparison.OrdinalIgnoreCase)
             .Replace("%SAVEDGAMES%", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Saved Games"), StringComparison.OrdinalIgnoreCase);
-        return Environment.ExpandEnvironmentVariables(p);
+        return Environment.ExpandEnvironmentVariables(ExpandSteam(p));
     }
 
     /// <summary>"HKCU/Software/Company/Game" (or with backslashes) -> "Software\Company\Game".</summary>
@@ -153,7 +153,7 @@ public static class RuleSet
             "fpscap" => Categories.FpsCap,
             "nativeresolution" or "resolution" or "nativewidth" or "nativeheight" or "width" or "height" => Categories.Resolution,
             "vsync" => Categories.VSync,
-            "displaymode" or "uewindowmode" => Categories.DisplayMode,
+            "displaymode" or "uewindowmode" or "fullscreen" or "exclusivefullscreen" or "borderless" => Categories.DisplayMode,
             "ue.texture" or "texturecap" => Categories.Texture,
             var x when x.StartsWith("ue.") || x == "step" => Categories.Quality,
             _ => Categories.Other,
