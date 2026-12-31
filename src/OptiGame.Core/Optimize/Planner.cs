@@ -340,6 +340,11 @@ public static partial class Planner
         var path = RuleSet.ExpandPath(rf.Path, g);
         var fileName = Path.GetFileName(path);
         var folder = Path.GetDirectoryName(path);
+        if (RuleSet.NeedsSteamAccount(path))
+        {
+            plan.Skip(SkipKind.LocationNotFound, $"Kept: {fileName} (this PC does not have exactly one Steam account, so which file the game uses cannot be told)");
+            return;
+        }
         if (!File.Exists(path))
         {
             plan.Skip(folder is not null && Directory.Exists(folder) ? SkipKind.LocationNotFound : SkipKind.NotCreatedYet,

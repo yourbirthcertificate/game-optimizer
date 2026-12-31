@@ -52,6 +52,7 @@ public static class Profiles
     {
         "step", "fpsCap", "refreshHz", "activeRefreshHz", "nativeWidth", "nativeHeight", "nativeResolution",
         "resolution", "width", "height", "vsync", "displayMode", "ueWindowMode", "textureCap",
+        "fullscreen", "exclusiveFullscreen", "borderless",
         "ue.ViewDistance", "ue.AntiAliasing", "ue.Shadow", "ue.GlobalIllumination", "ue.Reflection", "ue.PostProcess",
         "ue.Texture", "ue.Effects", "ue.Foliage", "ue.Shading", "ue.Landscape",
     };
@@ -92,8 +93,17 @@ public static class Profiles
             DisplayModeChoice.Windowed => "EWindowMode::Windowed",
             _ => "EWindowMode::Fullscreen",
         };
+        // For games that write on/off switches instead of naming a display mode.
+        object Switch(Func<DisplayModeChoice, bool> on) =>
+            req.DisplayMode == DisplayModeChoice.Keep ? new Keep("display mode set to keep") : on(req.DisplayMode);
+        object fullscreen = req.DisplayMode == DisplayModeChoice.Borderless
+            ? new Keep("this switch cannot say borderless")
+            : Switch(m => m != DisplayModeChoice.Windowed);
         var v = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
         {
+            ["fullscreen"] = fullscreen,
+            ["exclusiveFullscreen"] = Switch(m => m is DisplayModeChoice.Recommended or DisplayModeChoice.Fullscreen),
+            ["borderless"] = Switch(m => m == DisplayModeChoice.Borderless),
             ["step"] = (int)req.Step,
             ["fpsCap"] = fps,
             ["refreshHz"] = req.Display.CurrentHz,

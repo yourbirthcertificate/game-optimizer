@@ -1,0 +1,22 @@
+{
+  "id": "dungeons-and-degenerate-gamblers",
+  "name": "Dungeons & Degenerate Gamblers",
+  "match": {
+    "steamAppIds": [
+      "2400510"
+    ]
+  },
+  "notes": "Fullscreen and exclusive fullscreen.",
+  "source": "Setting names and formats read from the game's own settings file on the author's PC; not yet checked by changing them in the game.",
+  "replaceEngineHandler": true,
+  "files": [
+    {
+      "format": "ini",
+      "path": "%APPDATA%/Godot/app_userdata/Dungeons & Degenerate Gamblers/player_settings.cfg",
+      "set": {
+        "Settings/is_fullscreen": "$fullscreen",
+        "Settings/is_fs_exclusive": "$exclusiveFullscreen"
+      }
+    }
+  ]
+}
