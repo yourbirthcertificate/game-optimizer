@@ -76,6 +76,15 @@ public static partial class RequirementSource
         return min is not null || year is not null ? new("Steam", null, min, year) { FetchedUtc = steamAt } : null;
     }
 
+    /// <summary>Steam's published requirement blocks (HTML) for one app id. Null when no answer could be had.</summary>
+    public static async Task<(string? Minimum, string? Recommended)?> SteamBlocksAsync(string appId, CancellationToken ct = default)
+    {
+        var (steam, _) = await CachedAsync($"steamgame2:{appId}", GameTtl, () => FetchSteamAsync(appId, ct), ct);
+        if (steam is null) return null;
+        var pc = steam["pc"] as JsonObject;
+        return (pc?["minimum"]?.GetValue<string>(), pc?["recommended"]?.GetValue<string>());
+    }
+
     // ------------------------------------------------------------------ cache
 
     static string CacheName(string key) =>

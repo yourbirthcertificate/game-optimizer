@@ -78,7 +78,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding SpecCheckText}" TextWrapping="Wrap" />
-                        <TextBlock Text="Powers the “Can this PC run it?” button on each game. It is a separate tool: OptiGame+ starts it and opens the game's page." Style="{StaticResource Secondary}" />
+                        <TextBlock Text="Optional. “Can this PC run it?” is built in; this adds a link that opens the same game in the separate tool." Style="{StaticResource Secondary}" />
                     </StackPanel>
                     <Button Grid.Column="1" Content="Choose…" Click="ChooseSpecCheck_Click" VerticalAlignment="Center" />
                 </Grid>
