@@ -19,6 +19,9 @@ public sealed record SpecRow(string Key, string Label, string Required, string Y
     public string Target { get; init; } = "";
     public string TargetKind { get; init; } = "";
     public string Need { get; init; } = "";
+    /// <summary>Memory rows only: the amounts behind <see cref="Ratio"/>, in GB.</summary>
+    public double? NeedValue { get; init; }
+    public double? HaveValue { get; init; }
 }
 
 public sealed record LevelResult(IReadOnlyList<SpecRow> Rows, LevelVerdict Verdict, IReadOnlyList<string> NotChecked)
@@ -53,7 +56,7 @@ public static class SpecVerdict
 
     internal static bool Decisive(string key) => key is "cpu" or "gpu" or "ram";
 
-    static string Gb(double? v) => v is not { } x ? "?"
+    internal static string Gb(double? v) => v is not { } x ? "?"
         : x < 1 ? string.Create(CultureInfo.InvariantCulture, $"{Math.Round(x * 1024)} MB")
         : string.Create(CultureInfo.InvariantCulture, $"{x:0.#} GB");
 
@@ -89,7 +92,7 @@ public static class SpecVerdict
         row = row with { Need = Gb(need) };
         if (have is not > 0) return Unknown(row, UnknownReason.LocalUnknown, haveNote ?? $"This PC's {label.ToLowerInvariant()} is not known.");
         double ratio = have.Value / need.Value;
-        return row with { Status = Status(ratio, MemCloseRatio), Ratio = Math.Round(ratio, 2), Evidence = $"{Gb(need)} asked for, {Gb(have)} here." };
+        return row with { Status = Status(ratio, MemCloseRatio), Ratio = Math.Round(ratio, 2), NeedValue = need, HaveValue = have, Evidence = $"{Gb(need)} asked for, {Gb(have)} here." };
     }
 
     /// <summary>Rows and a verdict for one level. An installed game gets no free-space row.</summary>
