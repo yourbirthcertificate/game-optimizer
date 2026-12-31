@@ -308,6 +308,11 @@ public partial class GamesPage : UserControl
         r.RefreshLive();
     }
 
+    async void CheckSpecs_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } r) await r.CheckSpecsAsync();
+    }
+
     async void SpecCheck_Click(object sender, RoutedEventArgs e)
     {
         if (RowOf(sender) is not { } r || S is null) return;

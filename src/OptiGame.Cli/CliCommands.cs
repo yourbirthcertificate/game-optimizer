@@ -570,7 +570,9 @@ public static partial class Cli
     static async Task<int> SpecCheck(List<string> argv)
     {
         var name = Opt(argv, "--game").FirstOrDefault();
+        bool open = argv.Remove("--open");
         NoMore(argv);
+        if (name is not null && !open) return await Verdict(name);
         var live = new OptiGame.Core.Live.LiveStore(AppPaths.DataDir);
         var install = OptiGame.Core.SpecCheck.SpecCheckLauncher.Locate(live.Data.SpecCheckPath);
         Console.WriteLine(install is null ? "Game Spec Check was not found." : $"Game Spec Check: {install.Path} (version {install.Version})");
@@ -581,5 +583,25 @@ public static partial class Cli
         var res = await OptiGame.Core.SpecCheck.SpecCheckLauncher.OpenForAsync(game, s.AppIdFor(game), live.Data.SpecCheckPath);
         Console.WriteLine(res.Message + (res.Url is null ? "" : "  " + res.Url));
         return res.Ok ? 0 : 1;
+    }
+
+    static async Task<int> Verdict(string name)
+    {
+        var s = Load(quietNotes: true);
+        var game = s.Find(name);
+        if (game is null) return Fail($"No single game matches '{name}'.");
+        if (s.AppIdFor(game) is not { } appId) return Fail($"{game.Name} has no Steam app id. Link one with 'game set'.");
+        var report = await OptiGame.Core.SpecCheck.SpecReport.ForSteamAppAsync(appId, OptiGame.Core.SpecCheck.LocalSpecs.From(s.Hw), installed: true);
+        if (report is null) return Fail("Steam's requirements could not be read and nothing is cached.");
+        Console.WriteLine($"{game.Name}: {report.Summary.Headline}");
+        Console.WriteLine(report.Summary.Detail);
+        foreach (var issue in report.Summary.Issues) Console.WriteLine("  " + issue);
+        foreach (var (title, level) in new[] { ("Minimum", report.Minimum), ("Recommended", report.Recommended) })
+        {
+            if (level is null) continue;
+            Console.WriteLine($"\n{title}");
+            foreach (var r in level.Rows) Console.WriteLine($"  {r.Label,-17} {r.Status,-8} asks: {r.Required} | this PC: {r.Yours}");
+        }
+        return 0;
     }
 }

@@ -14,8 +14,9 @@ They share one game list, one hardware profile and one Windows 11 look.
 
 OptiGame+ is the sister project of
 [Game Spec Check](https://github.com/yourbirthcertificate/game-spec-check), which answers
-whether this PC can run a game. Each game has a **Can this PC run it?** button that opens Game
-Spec Check on that game. They share the graphics card table, and OptiGame+ reuses the
+whether this PC can run a game. Each game has a **Can this PC run it?** button that compares this PC
+with the requirements Steam lists (a C# port of Game Spec Check's check). If Game Spec Check is installed,
+a link opens the game there. They share the graphics card table, and OptiGame+ reuses the
 requirement lookups Game Spec Check has already cached.
 
 ## Screenshots
