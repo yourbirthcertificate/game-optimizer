@@ -4,22 +4,35 @@
              xmlns:c="clr-namespace:OptiGame.App.Controls">
     <!-- DataContext: VerdictModel. One gauge per part, then the parts with no number. -->
     <Border Style="{StaticResource Card}" Visibility="{Binding HasReport, Converter={StaticResource BoolToVis}}">
-        <StackPanel Grid.IsSharedSizeScope="True">
+        <StackPanel>
             <ItemsControl ItemsSource="{Binding Gauges}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Grid Margin="0,0,0,14" Background="Transparent" ToolTip="{Binding Tip}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" SharedSizeGroup="Short" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Width="190" Margin="0,0,14,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Yours}" Style="{StaticResource Secondary}" />
-                            </StackPanel>
-                            <c:GaugeBar Grid.Column="1" Value="{Binding Value}" MinMark="{Binding MinMark}" RecMark="{Binding RecMark}" VerticalAlignment="Center"
-                                        Track="{DynamicResource ControlFillColorSecondaryBrush}" Mark="{DynamicResource TextFillColorPrimaryBrush}">
+                        <!-- label and result on one line, the bar under it: it still reads in a narrow column -->
+                        <StackPanel Margin="0,0,0,12" Background="Transparent" ToolTip="{Binding Tip}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Yours}" Style="{StaticResource Secondary}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Bottom">
+                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" Margin="0,2,8,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding State}" Value="Short"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
+                                                    <DataTrigger Binding="{Binding State}" Value="Bad"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Short}" />
+                                </StackPanel>
+                            </Grid>
+                            <c:GaugeBar Value="{Binding Value}" MinMark="{Binding MinMark}" RecMark="{Binding RecMark}" Margin="0,2,0,0"
+                                        Mark="{DynamicResource TextFillColorPrimaryBrush}">
                                 <c:GaugeBar.Style>
                                     <Style TargetType="c:GaugeBar">
                                         <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}" />
@@ -30,21 +43,7 @@
                                     </Style>
                                 </c:GaugeBar.Style>
                             </c:GaugeBar>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" MinWidth="110" Margin="14,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" Margin="0,2,8,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding State}" Value="Short"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" /></DataTrigger>
-                                                <DataTrigger Binding="{Binding State}" Value="Bad"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" /></DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                                <TextBlock Text="{Binding Short}" />
-                            </StackPanel>
-                        </Grid>
+                        </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

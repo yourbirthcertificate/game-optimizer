@@ -2,7 +2,9 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- DataContext: VerdictModel. The answer on a solid colour, so it reads over any art. -->
-    <Border CornerRadius="8" Padding="16,8,18,10" HorizontalAlignment="Left" MaxWidth="560">
+    <!-- the outline keeps the colour apart from art of the same colour -->
+    <Border CornerRadius="10" Padding="16,8,18,10" HorizontalAlignment="Left" MaxWidth="560" BorderThickness="3"
+            BorderBrush="{DynamicResource SolidBackgroundFillColorBaseBrush}">
         <Border.Style>
             <Style TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />

@@ -1,6 +1,6 @@
 # Can I run it: Game Spec Check inside OptiGame+
 
-Date: 2026-12-31. Status: waiting for the author's approval.
+Date: 2026-12-31. Status: approved; stage 1 built.
 
 ## Why
 
