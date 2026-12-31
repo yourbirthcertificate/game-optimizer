@@ -16,6 +16,8 @@ public sealed class GameInfo
     /// <summary>Every launcher or list that reported this install folder ("Steam", "GOG", "Added by you").</summary>
     public List<string> Sources { get; set; } = new();
     public string? GogId { get; init; }
+    /// <summary>How to start it, when the source says. See <see cref="GameLauncher"/>.</summary>
+    public LaunchAction? Launch { get; set; }
 
     public string SourcesText => Sources.Count > 0 ? string.Join(", ", Sources) : Store;
 

@@ -72,18 +72,6 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Game Spec Check" Style="{StaticResource SectionTitle}" />
-            <Border Style="{StaticResource Card}" Padding="16,12">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding SpecCheckText}" TextWrapping="Wrap" />
-                        <TextBlock Text="Optional. “Can this PC run it?” is built in; this adds a link that opens the same game in the separate tool." Style="{StaticResource Secondary}" />
-                    </StackPanel>
-                    <Button Grid.Column="1" Content="Choose…" Click="ChooseSpecCheck_Click" VerticalAlignment="Center" />
-                </Grid>
-            </Border>
-
             <TextBlock Text="Game art" Style="{StaticResource SectionTitle}" />
             <c:SettingRow Title="Fetch game art online" Description="Steam's own image cache is always used. With this on, art for other games comes from Epic's catalog, GOG, Steam's image server (by id, or by exact title for games without one) and SteamGridDB. Off leaves Steam's cache and each game's own icon." IsOn="{Binding Settings.FetchArt, Mode=TwoWay}" />
             <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,4,0,0">

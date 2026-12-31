@@ -56,9 +56,7 @@ Choices (saved; the app shows the same)
 Laptop and tools
   optigame-cli vendor [list]              Laptop maker apps found on this PC (MSI Center, Armoury Crate...)
   optigame-cli vendor open [NAME]         Open one (launch only; nothing in the app is changed)
-  optigame-cli speccheck [--game NAME]    Can this PC run it? Without --game, find Game Spec Check
-  optigame-cli speccheck --game NAME --open
-                                      Open that game in Game Spec Check
+  optigame-cli speccheck --game NAME      Can this PC run it?
 
 Library
   optigame-cli library list | add PATH [--name NAME] | remove PATH

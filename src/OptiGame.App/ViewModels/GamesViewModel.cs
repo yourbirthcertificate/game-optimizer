@@ -28,7 +28,6 @@ public sealed partial class GameRow : Observable
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public GameRow(MainViewModel vm, GameInfo game) { _vm = vm; Game = game; Links = GameLinks.For(game); }
-    public void RaiseSpecCheck() { Raise(nameof(HasSpecCheck)); Raise(nameof(SpecCheckTip)); }
 
     public GameInfo Game { get; }
     public string Name => Game.Name;
@@ -41,7 +40,7 @@ public sealed partial class GameRow : Observable
     public bool IsSelected { get => _selected; set { if (Set(ref _selected, value)) _vm.SelectionChanged(); } }
     public bool IsExpanded { get => _expanded; set { if (Set(ref _expanded, value) && value) RaiseSettings(); } }
 
-    // ------------------------------------------------------------------ live side: running, GPU, boost, Game Spec Check
+    // ------------------------------------------------------------------ live side: running, GPU, boost
 
     /// <summary>The game's main executables (found in the background); the Windows GPU preference is keyed by exe path.</summary>
     public List<string> Exes { get; private set; } = new();
@@ -77,11 +76,6 @@ public sealed partial class GameRow : Observable
     public bool IsRunning => _isRunning;
     public bool CanBoost => _isRunning && Live.BoostEnabled;
     public string BoostTip => _isRunning ? "Boost this running game now, and restore afterwards" : "Available while the game is running (auto-boost also does it for you)";
-
-    public bool HasSpecCheck => _vm.SpecCheckFound;
-    public string SpecCheckTip => _vm.SpecCheckFound
-        ? "Open Game Spec Check for this game: does this PC meet its requirements?"
-        : "Game Spec Check was not found. Put it next to OptiGame+ or choose it in Settings.";
 
     // ------------------------------------------------------------------ quality slider
 
@@ -362,23 +356,11 @@ public sealed partial class MainViewModel : Observable
             if (e.PropertyName is nameof(AppVm.RunningPath) or nameof(AppVm.BoostEnabled) or nameof(AppVm.Profile))
                 foreach (var r in Games) r.RefreshLive();
         };
-        RefreshSpecCheck();
     }
 
     public AppVm Live { get; }
     public OptimizerSession? Session { get; private set; }
 
-    bool _specFound;
-    /// <summary>Game Spec Check was found (next to this app, beside it in a game-spec-check folder, or chosen in Settings).</summary>
-    public bool SpecCheckFound { get => _specFound; private set => Set(ref _specFound, value); }
-    public SpecCheckLauncher.Install? SpecCheck { get; private set; }
-
-    public void RefreshSpecCheck()
-    {
-        SpecCheck = SpecCheckLauncher.Locate(Live.Store.Data.SpecCheckPath);
-        SpecCheckFound = SpecCheck is not null;
-        foreach (var r in Games) r.RaiseSpecCheck();
-    }
     public ObservableCollection<GameRow> Games { get; } = new();
     public event Action<GameRow>? RowChangedEvent;
     public event Action? GlobalChanged;
@@ -457,7 +439,7 @@ public sealed partial class MainViewModel : Observable
     {
         get
         {
-            int on = (_storeFilter != "All stores" ? 1 : 0) + (_engineFilter != "All engines" ? 1 : 0) + (_onlyPending ? 1 : 0) + (_onlyCustom ? 1 : 0);
+            int on = (_storeFilter != "All stores" ? 1 : 0) + (_engineFilter != "All engines" ? 1 : 0) + (_onlyPending ? 1 : 0) + (_onlyCustom ? 1 : 0) + (_onlyCantRun ? 1 : 0);
             return on == 0 ? "Filters" : $"Filters ({on} on)";
         }
     }
@@ -469,6 +451,7 @@ public sealed partial class MainViewModel : Observable
         if (_engineFilter != "All engines" && r.Game.Engine.ToString() != _engineFilter) return false;
         if (_onlyCustom && !r.HasCustomChoices) return false;
         if (_onlyPending && !r.CanOptimize) return false;
+        if (_onlyCantRun && r.Badge?.Tone != OptiGame.Core.SpecCheck.AnswerTone.No) return false;
         var st = r.Plan?.Status;
         return _statusFilter switch
         {
@@ -515,6 +498,7 @@ public sealed partial class MainViewModel : Observable
                                   nameof(HardwareText), nameof(DisplayText), nameof(EngineFilters) })
             Raise(n);
         SelectionChanged();
+        _ = LoadBadgesAsync(s);
     }
 
     public void RebuildChoices()

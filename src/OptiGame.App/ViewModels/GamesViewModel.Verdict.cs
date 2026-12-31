@@ -43,6 +43,7 @@ public sealed partial class GameRow
             var result = await Task.Run(() => GameCheck.ForGameAsync(appId, Game.Name, pc, installed: true));
             if (request != _verdictRequest) return;
             Verdict.Show(result);
+            if (result.Report is { } report) _vm.KeepBadge(this, Answer.From(report));
             if (result.Report is null) _verdictFor = null;   // try again the next time it is selected
             else await Verdict.CompareSourcesAsync(result, pc, installed: true, () => request == _verdictRequest);
         }

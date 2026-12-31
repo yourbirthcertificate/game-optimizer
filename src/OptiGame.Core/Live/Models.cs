@@ -114,8 +114,6 @@ public sealed class LiveData
     /// <summary>The vendor app the user picked by hand when the brand was not recognised (an .exe or .lnk path).</summary>
     public string? VendorAppPath { get; set; }
     public string? VendorAppName { get; set; }
-    /// <summary>Game Spec Check, when the user chose where it is.</summary>
-    public string? SpecCheckPath { get; set; }
     /// <summary>Optional SteamGridDB API key (free account); widens art coverage for games without a Steam id.</summary>
     public string? SteamGridDbKey { get; set; }
     /// <summary>When the updater last asked GitHub (at most once a day automatically).</summary>

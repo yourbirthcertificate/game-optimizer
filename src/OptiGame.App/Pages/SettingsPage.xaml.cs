@@ -17,7 +17,7 @@ public partial class SettingsPage : UserControl
     {
         _vm = vm; _games = games; _exit = exitApp;
         InitializeComponent();
-        DataContext = new SettingsContext(vm, games.Vm);
+        DataContext = new SettingsContext(vm);
     }
 
     static T? Ctx<T>(object sender) where T : class => (sender as FrameworkElement)?.DataContext as T;
@@ -47,16 +47,6 @@ public partial class SettingsPage : UserControl
     }
     void ForgetVendor_Click(object sender, RoutedEventArgs e) => _vm.ForgetVendorApp();
 
-    // Game Spec Check
-    void ChooseSpecCheck_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose GameSpecCheck.exe (or its run.py)", Filter = "Game Spec Check (*.exe;run.py)|*.exe;run.py", CheckFileExists = true };
-        if (dlg.ShowDialog(Owner) != true) return;
-        _vm.Store.Data.SpecCheckPath = dlg.FileName; _vm.Store.Save();
-        _games.Vm.RefreshSpecCheck();
-        ((SettingsContext)DataContext).Refresh();
-    }
-
     // updates
     async void CheckUpdate_Click(object sender, RoutedEventArgs e) => await _vm.CheckForUpdateAsync(manual: true);
     void InstallUpdate_Click(object sender, RoutedEventArgs e) => _vm.ShowUpdateWindow();
@@ -74,14 +64,13 @@ public partial class SettingsPage : UserControl
 /// <summary>The settings page binds to the live view model; this adds the few items that come from the optimizer side.</summary>
 public sealed class SettingsContext : System.ComponentModel.INotifyPropertyChanged
 {
-    readonly AppVm _live; readonly MainViewModel _games;
-    public SettingsContext(AppVm live, MainViewModel games)
+    readonly AppVm _live;
+    public SettingsContext(AppVm live)
     {
-        _live = live; _games = games;
+        _live = live;
         live.PropertyChanged += (_, e) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(e.PropertyName));
     }
     public event PropertyChangedEventHandler? PropertyChanged;
-    public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SpecCheckText)));
 
     // everything else forwards to the live view model
     public OptiGame.Core.Live.LiveSettings Settings => _live.Settings;
@@ -110,7 +99,4 @@ public sealed class SettingsContext : System.ComponentModel.INotifyPropertyChang
     public string RamLine => _live.RamLine;
     public string GpuLine => _live.GpuLine;
     public string TuneNote => _live.TuneNote;
-    public string SpecCheckText => _games.SpecCheck is { } s
-        ? $"Found: {OptiGame.Core.PathDisplay.Short(s.Path)}" + (s.Version.Major > 0 ? $" (version {s.Version})" : "")
-        : "Not found. Put it next to OptiGame+, in a game-spec-check folder beside it, or choose it here.";
 }

@@ -51,6 +51,9 @@ public sealed class LocalSpecs
     /// <summary>True for a saved PC: not the one this is running on, so the words and the storage check differ.</summary>
     public bool Saved { get; private set; }
 
+    /// <summary>Changes when a part changes, so an answer kept from before is not shown again.</summary>
+    public string Key => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{CpuName}|{GpuName}|{RamGb:0.#}|{VramGb:0.#}|{OsVersion:0.#}");
+
     public string OsName => OsVersion is { } v
         ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Windows {v:0.#}{(Is64Bit ? " 64-bit" : "")}")
         : "Unknown";

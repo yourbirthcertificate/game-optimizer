@@ -52,6 +52,7 @@ public static class LibraryScanner
         {
             var ordered = grp.OrderBy(g => Priority(g.Store)).ToList();
             var keep = ordered[0];
+            keep.Launch ??= ordered.Select(g => g.Launch).FirstOrDefault(l => l is not null);
             keep.Sources = ordered.Select(g => g.Store == "Manual" ? "Added by you" : g.Store).Distinct().ToList();
             result.Add(keep);
         }
@@ -91,7 +92,8 @@ public static class LibraryScanner
                     // DLC entries point at their base game's folder and carry a dependsOn value.
                     if (k?.GetValue("dependsOn") is string dep && dep.Length > 0) continue;
                     if (name is null || path is null || !Directory.Exists(path)) continue;
-                    r.Games.Add(new GameInfo { Id = "gog:" + id, Name = name, InstallDir = path, Store = "GOG", GogId = id });
+                    var exe = k?.GetValue("exe") as string ?? k?.GetValue("EXE") as string;
+                    r.Games.Add(new GameInfo { Id = "gog:" + id, Name = name, InstallDir = path, Store = "GOG", GogId = id, Launch = exe is null ? null : new("exe", exe) });
                 }
                 catch (Exception e) when (e is System.Security.SecurityException or IOException or UnauthorizedAccessException) { }
             }
@@ -145,7 +147,7 @@ public static class LibraryScanner
                     if (id is null || name is null || dir is null || SteamSkip.Contains(id) || !seen.Add(id)) continue;
                     var full = Path.Combine(apps, "common", dir);
                     if (!Directory.Exists(full)) continue;
-                    r.Games.Add(new GameInfo { Id = "steam:" + id, Name = name, InstallDir = full, Store = "Steam", SteamAppId = id });
+                    r.Games.Add(new GameInfo { Id = "steam:" + id, Name = name, InstallDir = full, Store = "Steam", SteamAppId = id, Launch = new("uri", "steam://rungameid/" + id) });
                 }
                 catch (Exception e) when (e is IOException or FormatException or UnauthorizedAccessException)
                 {
@@ -226,7 +228,7 @@ public static class LibraryScanner
                 if (e.TryGetProperty("bIsIncompleteInstall", out var inc) && inc.ValueKind == JsonValueKind.True) continue;
                 if (e.TryGetProperty("AppCategories", out var cats) && cats.ValueKind == JsonValueKind.Array &&
                     !cats.EnumerateArray().Any(c => c.GetString() == "games")) continue;
-                r.Games.Add(new GameInfo { Id = "epic:" + app, Name = name, InstallDir = loc, Store = "Epic" });
+                r.Games.Add(new GameInfo { Id = "epic:" + app, Name = name, InstallDir = loc, Store = "Epic", Launch = GameLauncher.Epic(S("CatalogNamespace"), S("CatalogItemId"), app) });
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
             {
