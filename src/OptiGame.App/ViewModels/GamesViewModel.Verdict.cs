@@ -13,6 +13,18 @@ public sealed partial class GameRow
     string _verdictHeadline = "", _verdictDetail = "", _verdictIssues = "";
     IReadOnlyList<VerdictLine> _verdictLines = Array.Empty<VerdictLine>();
     bool _checking;
+    string? _checkedAppId;
+
+    /// <summary>After a settings change: the button follows a linked app id, and an answer for another id is dropped.</summary>
+    void RefreshVerdict()
+    {
+        Raise(nameof(CanCheck));
+        Raise(nameof(CheckTip));
+        if (_checkedAppId is null || _checkedAppId == _vm.Session?.AppIdFor(Game)) return;
+        _checkedAppId = null;
+        VerdictHeadline = VerdictDetail = VerdictIssues = "";
+        VerdictLines = Array.Empty<VerdictLine>();
+    }
 
     public string VerdictHeadline { get => _verdictHeadline; private set { if (Set(ref _verdictHeadline, value)) Raise(nameof(HasVerdict)); } }
     public string VerdictDetail { get => _verdictDetail; private set => Set(ref _verdictDetail, value); }
@@ -29,6 +41,7 @@ public sealed partial class GameRow
     {
         if (_vm.Session is not { } session || session.AppIdFor(Game) is not { } appId || _checking) return;
         _checking = true;
+        _checkedAppId = appId;
         Raise(nameof(CanCheck));
         VerdictHeadline = "Checking…";
         VerdictDetail = VerdictIssues = "";

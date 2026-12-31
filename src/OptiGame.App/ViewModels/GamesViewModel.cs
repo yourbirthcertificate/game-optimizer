@@ -173,6 +173,7 @@ public sealed partial class GameRow : Observable
 
     void RaiseSettings()
     {
+        RefreshVerdict();
         foreach (var n in new[] { nameof(ProfileKey), nameof(FpsKey), nameof(CustomFps), nameof(DisplayKey), nameof(ResolutionKey), nameof(ResolutionChoices),
                                   nameof(DisplayModeKey), nameof(VSyncKey), nameof(KeepResolution), nameof(KeepDisplayMode), nameof(KeepVSync), nameof(KeepFps),
                                   nameof(KeepRenderScale), nameof(KeepTexture), nameof(KeepQuality), nameof(SteamAppId), nameof(AppIdSource), nameof(EffectiveText),
