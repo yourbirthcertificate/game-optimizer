@@ -153,7 +153,7 @@ public static class SpecVerdict
         }
 
         // Storage: a shortfall is fixable, so it warns instead of failing.
-        if (!installed && (req.StorageGb is > 0 || req.Field("storage") is not null))
+        if (!installed && !pc.Saved && (req.StorageGb is > 0 || req.Field("storage") is not null))
         {
             var yours = pc.BestDrive is { } b ? $"{Gb(b.FreeGb)} free on {b.Id}" : "Unknown";
             var row = new SpecRow("storage", "Storage", req.Field("storage") ?? "Not specified", yours);
@@ -182,6 +182,10 @@ public static class SpecVerdict
     }
 
     // ------------------------------------------------------------------ in words
+
+    /// <summary>The sentences here are written about this PC; for a saved one they are turned around.</summary>
+    internal static string Say(bool saved, string text) => !saved ? text
+        : text.Replace("This PC", "That PC").Replace("this PC", "that PC").Replace("Your ", "Its ");
 
     static string Explain(SpecRow r)
     {

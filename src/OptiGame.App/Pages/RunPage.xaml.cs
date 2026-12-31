@@ -68,6 +68,29 @@ public partial class RunPage : UserControl
 
     void SaveImage_Click(object sender, RoutedEventArgs e) => ReportImage.SaveAs(Window.GetWindow(this)!, _vm.Verdict, _vm.Name, _vm.Art);
 
+    static PcRow? PcOf(object sender) => (sender as FrameworkElement)?.DataContext as PcRow;
+
+    void NewPc_Click(object sender, RoutedEventArgs e) => _vm.NewPc();
+
+    void EditPc_Click(object sender, RoutedEventArgs e)
+    {
+        if (PcOf(sender) is { } row) _vm.Edit(row.Build);
+    }
+
+    void DeletePc_Click(object sender, RoutedEventArgs e)
+    {
+        if (PcOf(sender) is { } row && Ui.Confirm(Window.GetWindow(this)!, $"Delete the saved PC \"{row.Name}\"?", "OptiGame+"))
+            _vm.DeletePc(row);
+    }
+
+    void SavePc_Click(object sender, RoutedEventArgs e) => _vm.SavePc();
+
+    void CancelPc_Click(object sender, RoutedEventArgs e) => _vm.CancelEdit();
+
+    async void Compare_Click(object sender, RoutedEventArgs e) => await _vm.CompareAsync();
+
+    void StopPlan_Click(object sender, RoutedEventArgs e) => _vm.StopPlan();
+
     void Store_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.StoreUrl is not { } url || !url.StartsWith("https://", StringComparison.Ordinal)) return;

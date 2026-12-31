@@ -30,11 +30,12 @@ public sealed partial class RunViewModel : Observable
         _vm = vm;
         vm.Live.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AppVm.Profile)) Raise(nameof(PcText)); };
         LoadWanted();
+        LoadPcs();
     }
 
     public VerdictModel Verdict { get; } = new();
 
-    // ------------------------------------------------------------------ tabs: 0 check, 1 wanted, 2 paste
+    // ------------------------------------------------------------------ tabs: 0 check, 1 wanted, 2 paste, 3 upgrades
 
     int _tab, _resultTab;
 
@@ -47,6 +48,10 @@ public sealed partial class RunViewModel : Observable
             Raise(nameof(IsSearchTab));
             Raise(nameof(IsWantedTab));
             Raise(nameof(IsPasteTab));
+            Raise(nameof(IsUpgradeTab));
+            Raise(nameof(ShowPicker));
+            Raise(nameof(IsSimulated));
+            Raise(nameof(PcText));
             Raise(nameof(ShowResult));
             if (value == 1) _ = CheckWantedAsync();
         }
@@ -55,6 +60,7 @@ public sealed partial class RunViewModel : Observable
     public bool IsSearchTab => Tab == 0;
     public bool IsWantedTab => Tab == 1;
     public bool IsPasteTab => Tab == 2;
+    public bool IsUpgradeTab => Tab == 3;
     /// <summary>The result stays with the tab that asked for it.</summary>
     public bool ShowResult => Verdict.IsShown && Tab == _resultTab;
 
@@ -69,7 +75,9 @@ public sealed partial class RunViewModel : Observable
         get
         {
             var hw = _vm.Session?.Hw ?? _vm.Live.Profile;
-            return string.Create(CultureInfo.InvariantCulture, $"Checking this PC: {hw.Cpu} · {hw.Gpu} · {Math.Ceiling(hw.RamGb - 0.05):0} GB memory");
+            var here = string.Create(CultureInfo.InvariantCulture, $"{hw.Cpu} · {hw.Gpu} · {Math.Ceiling(hw.RamGb - 0.05):0} GB memory");
+            if (Tab == 3) return "This PC: " + here;
+            return Choice.Build is { } build ? $"Checking a saved PC, not this one: {PcRow.PartsOf(build)}" : "Checking this PC: " + here;
         }
     }
 
@@ -118,6 +126,8 @@ public sealed partial class RunViewModel : Observable
     public async Task PickAsync(HitView picked)
     {
         var request = ++_pick;
+        var choice = Choice;
+        _again = () => PickAsync(picked);
         ++_search;   // a slower search must not reopen the list
         CannotSave();
         ResultFor(0);
@@ -128,14 +138,14 @@ public sealed partial class RunViewModel : Observable
         StoreUrl = null;
         Verdict.Busy();
         Raise(nameof(ShowResult));
-        var hw = _vm.Session?.Hw ?? _vm.Live.Profile;
         try
         {
-            var pc = await Task.Run(() => LocalSpecs.From(hw));
+            var pc = await PcAsync(choice.Build);
             var result = await Task.Run(() => GameCheck.ForHitAsync(picked.Hit, pc, installed: false));
             if (request != _pick) return;
             Name = result.Name;
             Verdict.Show(result);
+            Verdict.CheckedFor = CheckedFor(choice);
             if (result.Report is not null) CanSave(picked.Hit with { Name = result.Name });
             StoreUrl = result.SteamAppId is { } id ? $"https://store.steampowered.com/app/{id}/"
                 : "https://www.pcgamingwiki.com/wiki/" + Uri.EscapeDataString(picked.Hit.Id.Replace(' ', '_'));

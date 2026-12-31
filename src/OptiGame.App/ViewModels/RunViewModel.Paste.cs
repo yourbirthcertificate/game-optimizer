@@ -73,13 +73,15 @@ public sealed partial class RunViewModel
 
         var title = PasteTitle.Trim().Length > 0 ? PasteTitle.Trim() : "Pasted game";
         var request = ++_pick;
-        var hw = _vm.Session?.Hw ?? _vm.Live.Profile;
+        var choice = Choice;
+        _again = ComparePasteAsync;
         try
         {
-            var pc = await Task.Run(() => LocalSpecs.From(hw));
+            var pc = await PcAsync(choice.Build);
             if (request != _pick) return;
             var report = SpecReport.FromLevels(pc, Pasted.Level(minimum), Pasted.Level(recommended), installed: false);
             ShowPasted(new(report, title, null, "your pasted text"), tab: 2);
+            Verdict.CheckedFor = CheckedFor(choice);
             CanSave(title, minimum, recommended);
         }
         catch (Exception e)

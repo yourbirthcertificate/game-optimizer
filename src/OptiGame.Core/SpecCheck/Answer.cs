@@ -9,6 +9,12 @@ public sealed record Answer(AnswerTone Tone, string Headline, string Line)
 
     public static Answer From(SpecReport report)
     {
+        var answer = About(report);
+        return answer with { Line = SpecVerdict.Say(report.Saved, answer.Line) };
+    }
+
+    static Answer About(SpecReport report)
+    {
         var (min, rec) = (report.Minimum, report.Recommended);
         var basis = min ?? rec;
         if (basis is null) return Unsure("Windows requirements are not published for this game.");
